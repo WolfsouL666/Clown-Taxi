@@ -85,6 +85,7 @@ namespace ClownTaxi.Runtime
 
         private void Update()
         {
+            if (!GameMenu.IsPlaying) return;
             if (driving)
             {
                 if (pickupCutscene)
@@ -223,6 +224,7 @@ namespace ClownTaxi.Runtime
 
         private void OnGUI()
         {
+            if (!GameMenu.IsPlaying) return;
             if (!pickupCutscene || string.IsNullOrEmpty(pickupMessage))
                 return;
 

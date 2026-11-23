@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 779970}
   - component: {fileID: 779969}
   - component: {fileID: 88000001}
+  - component: {fileID: 90000001}
   m_Layer: 0
   m_Name: Clown NPC 22 - Grey Cylinder
   m_TagString: Untagged
@@ -2993,6 +2994,7 @@ GameObject:
   - component: {fileID: 89000004}
   - component: {fileID: 89000005}
   - component: {fileID: 89000006}
+  - component: {fileID: 91000001}
   m_Layer: 0
   m_Name: Game Manager
   m_TagString: Untagged
@@ -3045,6 +3047,454 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 349293721}
   taxi: {fileID: 1265780804}
+--- !u!114 &91000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89000003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d94eac5f182d4cd4bdb521c8db6e18c3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &90000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 779967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 542949923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566703680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - you're pretty ugly lil bro
+  - nyehehe yup
+  - deliver me to thoust thingy
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652240324}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 676869670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715558787}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 897337911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 985873272}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 986714348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043453918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300138369}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315796579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469289437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531300766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1610341889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1675105717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - why are u black and white
+  - haaaaaaaaaaaaaah
+  - faster u mime mu fuka
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744237751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1756097800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839100699}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1913481296}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1916447641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921364238}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2077023290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
+--- !u!114 &90000024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114130212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e3171f9b4d41b8a8acddbe48572f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lines:
+  - place holder
+  startDelay: 1
+  lineDuration: 5
+  pauseBetweenLines: 4
+  loop: 0
 --- !u!1 &91157338
 GameObject:
   m_ObjectHideFlags: 0
@@ -13959,6 +14409,7 @@ GameObject:
   - component: {fileID: 542949926}
   - component: {fileID: 542949925}
   - component: {fileID: 88000002}
+  - component: {fileID: 90000002}
   m_Layer: 0
   m_Name: Clown NPC 19 - Grey Cylinder
   m_TagString: Untagged
@@ -14705,6 +15156,7 @@ GameObject:
   - component: {fileID: 566703683}
   - component: {fileID: 566703682}
   - component: {fileID: 88000003}
+  - component: {fileID: 90000003}
   m_Layer: 0
   m_Name: Clown NPC 01 - Grey Cylinder
   m_TagString: Untagged
@@ -17515,6 +17967,7 @@ GameObject:
   - component: {fileID: 652240327}
   - component: {fileID: 652240326}
   - component: {fileID: 88000004}
+  - component: {fileID: 90000004}
   m_Layer: 0
   m_Name: Clown NPC 23 - Grey Cylinder
   m_TagString: Untagged
@@ -18194,6 +18647,7 @@ GameObject:
   - component: {fileID: 676869675}
   - component: {fileID: 676869674}
   - component: {fileID: 88000005}
+  - component: {fileID: 90000005}
   m_Layer: 0
   m_Name: Clown NPC 17 - Grey Cylinder
   m_TagString: Untagged
@@ -19438,6 +19892,7 @@ GameObject:
   - component: {fileID: 715558790}
   - component: {fileID: 715558789}
   - component: {fileID: 88000006}
+  - component: {fileID: 90000006}
   m_Layer: 0
   m_Name: Clown NPC 14 - Grey Cylinder
   m_TagString: Untagged
@@ -24815,6 +25270,7 @@ GameObject:
   - component: {fileID: 897337914}
   - component: {fileID: 897337913}
   - component: {fileID: 88000007}
+  - component: {fileID: 90000007}
   m_Layer: 0
   m_Name: Clown NPC 04 - Grey Cylinder
   m_TagString: Untagged
@@ -27157,6 +27613,7 @@ GameObject:
   - component: {fileID: 985873275}
   - component: {fileID: 985873274}
   - component: {fileID: 88000008}
+  - component: {fileID: 90000008}
   m_Layer: 0
   m_Name: Clown NPC 07 - Grey Cylinder
   m_TagString: Untagged
@@ -27297,6 +27754,7 @@ GameObject:
   - component: {fileID: 986714351}
   - component: {fileID: 986714350}
   - component: {fileID: 88000009}
+  - component: {fileID: 90000009}
   m_Layer: 0
   m_Name: Clown NPC 06 - Grey Cylinder
   m_TagString: Untagged
@@ -28105,6 +28563,7 @@ GameObject:
   - component: {fileID: 1043453921}
   - component: {fileID: 1043453920}
   - component: {fileID: 88000010}
+  - component: {fileID: 90000010}
   m_Layer: 0
   m_Name: Clown NPC 20 - Grey Cylinder
   m_TagString: Untagged
@@ -34846,6 +35305,7 @@ GameObject:
   - component: {fileID: 1300138372}
   - component: {fileID: 1300138371}
   - component: {fileID: 88000011}
+  - component: {fileID: 90000011}
   m_Layer: 0
   m_Name: Clown NPC 13 - Grey Cylinder
   m_TagString: Untagged
@@ -35108,6 +35568,7 @@ GameObject:
   - component: {fileID: 1315796582}
   - component: {fileID: 1315796581}
   - component: {fileID: 88000012}
+  - component: {fileID: 90000012}
   m_Layer: 0
   m_Name: Clown NPC 21 - Grey Cylinder
   m_TagString: Untagged
@@ -38479,6 +38940,7 @@ GameObject:
   - component: {fileID: 1469289440}
   - component: {fileID: 1469289439}
   - component: {fileID: 88000013}
+  - component: {fileID: 90000013}
   m_Layer: 0
   m_Name: Clown NPC 09 - Grey Cylinder
   m_TagString: Untagged
@@ -39628,6 +40090,7 @@ GameObject:
   - component: {fileID: 1531300769}
   - component: {fileID: 1531300768}
   - component: {fileID: 88000014}
+  - component: {fileID: 90000014}
   m_Layer: 0
   m_Name: Clown NPC 18 - Grey Cylinder
   m_TagString: Untagged
@@ -41673,6 +42136,7 @@ GameObject:
   - component: {fileID: 1610341892}
   - component: {fileID: 1610341891}
   - component: {fileID: 88000015}
+  - component: {fileID: 90000015}
   m_Layer: 0
   m_Name: Clown NPC 08 - Grey Cylinder
   m_TagString: Untagged
@@ -42850,6 +43314,7 @@ GameObject:
   - component: {fileID: 1675105720}
   - component: {fileID: 1675105719}
   - component: {fileID: 88000016}
+  - component: {fileID: 90000016}
   m_Layer: 0
   m_Name: Clown NPC 15 - Grey Cylinder
   m_TagString: Untagged
@@ -44618,6 +45083,7 @@ GameObject:
   - component: {fileID: 1744237754}
   - component: {fileID: 1744237753}
   - component: {fileID: 88000017}
+  - component: {fileID: 90000017}
   m_Layer: 0
   m_Name: Clown NPC 10 - Grey Cylinder
   m_TagString: Untagged
@@ -44848,6 +45314,7 @@ GameObject:
   - component: {fileID: 1756097803}
   - component: {fileID: 1756097802}
   - component: {fileID: 88000018}
+  - component: {fileID: 90000018}
   m_Layer: 0
   m_Name: Clown NPC 02 - Grey Cylinder
   m_TagString: Untagged
@@ -46162,6 +46629,7 @@ GameObject:
   - component: {fileID: 1839100702}
   - component: {fileID: 1839100701}
   - component: {fileID: 88000019}
+  - component: {fileID: 90000019}
   m_Layer: 0
   m_Name: Clown NPC 11 - Grey Cylinder
   m_TagString: Untagged
@@ -48565,6 +49033,7 @@ GameObject:
   - component: {fileID: 1913481299}
   - component: {fileID: 1913481298}
   - component: {fileID: 88000020}
+  - component: {fileID: 90000020}
   m_Layer: 0
   m_Name: Clown NPC 12 - Grey Cylinder
   m_TagString: Untagged
@@ -48705,6 +49174,7 @@ GameObject:
   - component: {fileID: 1916447644}
   - component: {fileID: 1916447643}
   - component: {fileID: 88000021}
+  - component: {fileID: 90000021}
   m_Layer: 0
   m_Name: Clown NPC 03 - Grey Cylinder
   m_TagString: Untagged
@@ -49039,6 +49509,7 @@ GameObject:
   - component: {fileID: 1921364241}
   - component: {fileID: 1921364240}
   - component: {fileID: 88000022}
+  - component: {fileID: 90000022}
   m_Layer: 0
   m_Name: Clown NPC 16 - Grey Cylinder
   m_TagString: Untagged
@@ -51775,6 +52246,7 @@ GameObject:
   - component: {fileID: 2077023293}
   - component: {fileID: 2077023292}
   - component: {fileID: 88000023}
+  - component: {fileID: 90000023}
   m_Layer: 0
   m_Name: Clown NPC 05 - Grey Cylinder
   m_TagString: Untagged
@@ -52652,6 +53124,7 @@ GameObject:
   - component: {fileID: 2114130215}
   - component: {fileID: 2114130214}
   - component: {fileID: 88000024}
+  - component: {fileID: 90000024}
   m_Layer: 0
   m_Name: Clown NPC 24 - Grey Cylinder
   m_TagString: Untagged
