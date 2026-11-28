@@ -25,6 +25,7 @@ namespace ClownTaxi.Runtime
         [Header("==== ANIM OBJECTS ====")]  //Eilaf added
         [SerializeField] public GameObject RearWindow;
         [SerializeField] public GameObject CarUI;
+        [SerializeField] public GameObject CanvasCarUI;
 
         private Animator rearWindowAnim; //Eilaf added
 
@@ -179,6 +180,7 @@ namespace ClownTaxi.Runtime
         private void Enter(FirstPersonPlayer player)
         {
             CarUI.SetActive(true);
+            CanvasCarUI.SetActive(true);
             occupant = player;
             player.SetDriving(true, driverSeat, this);
             Debug.Log($"[TaxiController] Player is now driving");
@@ -193,6 +195,7 @@ namespace ClownTaxi.Runtime
         private void Exit()
         {
             CarUI.SetActive(false);
+            CanvasCarUI.SetActive(false);
             Debug.Log($"[TaxiController] Player exiting taxi");
             FirstPersonPlayer player = occupant;
             occupant = null;
