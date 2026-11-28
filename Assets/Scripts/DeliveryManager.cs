@@ -99,6 +99,7 @@ namespace ClownTaxi.Runtime
 
         private void OnGUI()
         {
+            if (!GameMenu.IsPlaying) return;
             if (!passengerOnBoard || currentDestination == null)
                 return;
 

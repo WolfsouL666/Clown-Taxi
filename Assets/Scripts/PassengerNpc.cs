@@ -132,6 +132,7 @@ namespace ClownTaxi.Runtime
 
         private void Update()
         {
+            if (!GameMenu.IsPlaying) return;
             if (collected)
                 return;
 
