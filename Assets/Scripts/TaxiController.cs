@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -26,6 +27,20 @@ namespace ClownTaxi.Runtime
         [SerializeField] public GameObject RearWindow;
         [SerializeField] public GameObject CarUI;
 
+        [Header("==== INTERIOR ====")]
+        [SerializeField] private GameObject interiorRoot;
+        [SerializeField] private Transform steeringWheel;
+        [SerializeField] private float steeringWheelMaxAngle = 135f;
+        [SerializeField] private bool hideExteriorWhileDriving = false;
+
+        [Header("==== LOOK BEHIND ====")]
+        [Tooltip("Camera transform that turns when looking behind. If empty, the occupant's camera is used.")]
+        [SerializeField] private Transform viewCamera;
+        [SerializeField] private Key lookBehindKey = Key.F;
+        [SerializeField] private float lookBehindAngle = 180f;
+        [Tooltip("Degrees per second for the look-behind blend.")]
+        [SerializeField] private float lookBehindSpeed = 540f;
+
         private Animator rearWindowAnim; //Eilaf added
 
         private FirstPersonPlayer occupant;
@@ -40,16 +55,27 @@ namespace ClownTaxi.Runtime
         private Vector3 localVehicleHalfExtents;
         private bool vehicleBoundsCached;
 
+        private Quaternion steeringWheelRestRotation = Quaternion.identity;
+        private readonly List<Renderer> exteriorRenderers = new List<Renderer>();
+
+        private Transform activeViewCamera;
+        private float lookBehindCurrent;
+        private float lookBehindApplied;
+        private Quaternion lookBehindLastWritten = Quaternion.identity;
+        private bool lookBehindHasWritten;
+
         public static TaxiController Instance { get; private set; }
         public Transform CameraSeat => cameraSeat;
         public Transform ExitPoint => exitPoint;
         public bool IsOccupied => occupant != null;
         public Transform PassengerSeat => passengerSeat;
         public bool CutsceneActive => cutsceneActive;
+        public bool IsLookingBehind => Mathf.Abs(lookBehindCurrent) > 0.01f;
 
         private void Awake()
         {
-            rearWindowAnim = RearWindow.GetComponent<Animator>();
+            if (RearWindow != null)
+                rearWindowAnim = RearWindow.GetComponent<Animator>();
             Configure();
         }
 
@@ -85,6 +111,22 @@ namespace ClownTaxi.Runtime
             body.isKinematic = true;
             body.useGravity = false;
             body.interpolation = RigidbodyInterpolation.Interpolate;
+
+            if (interiorRoot == null)
+            {
+                Transform interior = transform.Find("Car Interior");
+                if (interior != null)
+                    interiorRoot = interior.gameObject;
+            }
+            if (steeringWheel == null && interiorRoot != null)
+                steeringWheel = interiorRoot.transform.Find("Front/Steering Column/Steering Wheel");
+
+            if (steeringWheel != null)
+                steeringWheelRestRotation = steeringWheel.localRotation;
+
+            CollectExteriorRenderers();
+
+            SetInteriorVisible(false);
 
             Debug.Log($"[TaxiController] Configured on {gameObject.name}");
         }
@@ -131,10 +173,95 @@ namespace ClownTaxi.Runtime
 
             DeliveryManager.Instance?.TryCompleteAtTaxi(transform.position);
 
-            if (Keyboard.current.qKey.isPressed) //Eilaf
+            if (Keyboard.current != null && Keyboard.current.qKey.isPressed && rearWindowAnim != null) //Eilaf
             {
                 rearWindowAnim.SetTrigger("Close_open");
             }
+        }
+
+        private void LateUpdate()
+        {
+            if (steeringWheel == null)
+                return;
+
+            Quaternion targetRotation = steeringWheelRestRotation * Quaternion.Euler(0f, 0f, -steeringInput * steeringWheelMaxAngle);
+            steeringWheel.localRotation = Quaternion.Slerp(steeringWheel.localRotation, targetRotation, 1f - Mathf.Exp(-15f * Time.deltaTime));
+        }
+
+        private void UpdateLookBehind()
+        {
+            if (activeViewCamera == null)
+            {
+                lookBehindCurrent = 0f;
+                lookBehindApplied = 0f;
+                lookBehindHasWritten = false;
+                return;
+            }
+
+            bool allowed = GameMenu.IsPlaying && occupant != null && !cutsceneActive;
+            bool held = allowed && Keyboard.current != null && IsKeyHeld(lookBehindKey);
+            float target = held ? lookBehindAngle : 0f;
+
+            if (GameMenu.IsPlaying)
+                lookBehindCurrent = Mathf.MoveTowards(lookBehindCurrent, target, Mathf.Max(0f, lookBehindSpeed) * Time.deltaTime);
+
+            ApplyLookBehindRotation();
+        }
+
+        private static bool IsKeyHeld(Key key)
+        {
+            if (key == Key.None || Keyboard.current == null)
+                return false;
+            var control = Keyboard.current[key];
+            return control != null && control.isPressed;
+        }
+
+        private void ApplyLookBehindRotation()
+        {
+            if (activeViewCamera == null)
+                return;
+
+            Quaternion current = activeViewCamera.localRotation;
+            Quaternion baseRotation;
+
+            if (lookBehindHasWritten && current == lookBehindLastWritten)
+                baseRotation = current * Quaternion.Euler(0f, -lookBehindApplied, 0f);
+            else
+                baseRotation = current;
+
+            if (Mathf.Abs(lookBehindCurrent) < 0.001f && Mathf.Abs(lookBehindApplied) < 0.001f && !lookBehindHasWritten)
+                return;
+
+            Quaternion result = baseRotation * Quaternion.Euler(0f, lookBehindCurrent, 0f);
+            activeViewCamera.localRotation = result;
+            lookBehindApplied = lookBehindCurrent;
+            lookBehindLastWritten = result;
+            lookBehindHasWritten = Mathf.Abs(lookBehindCurrent) > 0.001f;
+            if (!lookBehindHasWritten)
+                lookBehindApplied = 0f;
+        }
+
+        private void ResetLookBehind()
+        {
+            if (activeViewCamera != null && lookBehindHasWritten && activeViewCamera.localRotation == lookBehindLastWritten)
+                activeViewCamera.localRotation = activeViewCamera.localRotation * Quaternion.Euler(0f, -lookBehindApplied, 0f);
+
+            lookBehindCurrent = 0f;
+            lookBehindApplied = 0f;
+            lookBehindHasWritten = false;
+        }
+
+        private Transform ResolveViewCamera(FirstPersonPlayer player)
+        {
+            if (viewCamera != null)
+                return viewCamera;
+            if (player != null)
+            {
+                Camera playerCamera = player.GetComponentInChildren<Camera>(true);
+                if (playerCamera != null)
+                    return playerCamera.transform;
+            }
+            return Camera.main != null ? Camera.main.transform : null;
         }
 
         public void TryEnter(FirstPersonPlayer player)
@@ -161,6 +288,7 @@ namespace ClownTaxi.Runtime
                 cutsceneActive = true;
                 speed = 0f;
                 steeringInput = 0f;
+                ResetLookBehind();
                 occupant.BeginPickupCutscene(npc, DeliveryManager.Instance.CurrentDestinationName, EndPickupCutscene);
             }
         }
@@ -178,9 +306,15 @@ namespace ClownTaxi.Runtime
 
         private void Enter(FirstPersonPlayer player)
         {
-            CarUI.SetActive(true);
+            if (CarUI != null)
+                CarUI.SetActive(true);
             occupant = player;
+            SetInteriorVisible(true);
             player.SetDriving(true, driverSeat, this);
+            activeViewCamera = ResolveViewCamera(player);
+            lookBehindCurrent = 0f;
+            lookBehindApplied = 0f;
+            lookBehindHasWritten = false;
             Debug.Log($"[TaxiController] Player is now driving");
         }
 
@@ -192,13 +326,17 @@ namespace ClownTaxi.Runtime
 
         private void Exit()
         {
-            CarUI.SetActive(false);
+            if (CarUI != null)
+                CarUI.SetActive(false);
             Debug.Log($"[TaxiController] Player exiting taxi");
+            ResetLookBehind();
+            activeViewCamera = null;
             FirstPersonPlayer player = occupant;
             occupant = null;
             speed = 0f;
             steeringInput = 0f;
             cutsceneActive = false;
+            SetInteriorVisible(false);
             player.SetDriving(false, driverSeat, this);
         }
 
@@ -218,9 +356,16 @@ namespace ClownTaxi.Runtime
 
         private void OnDisable()
         {
+            ResetLookBehind();
             if (passengerDialogue != null)
                 passengerDialogue.EndRide();
             passengerDialogue = null;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
         }
 
         private void OnGUI()
@@ -251,6 +396,43 @@ namespace ClownTaxi.Runtime
             GUI.DrawTexture(panel, Texture2D.whiteTexture);
             GUI.color = previousColor;
             GUI.Label(new Rect(panel.x + 16f, panel.y + 12f, width - 32f, height - 24f), content, dialogueStyle);
+        }
+
+        private void CollectExteriorRenderers()
+        {
+            exteriorRenderers.Clear();
+            Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+            foreach (Renderer renderer in renderers)
+            {
+                if (renderer == null)
+                    continue;
+                if (interiorRoot != null && renderer.transform.IsChildOf(interiorRoot.transform))
+                    continue;
+                if (steeringWheel != null && renderer.transform.IsChildOf(steeringWheel))
+                    continue;
+                if (RearWindow != null && renderer.transform.IsChildOf(RearWindow.transform))
+                    continue;
+                if (CarUI != null && renderer.transform.IsChildOf(CarUI.transform))
+                    continue;
+                if (passengerSeat != null && renderer.transform.IsChildOf(passengerSeat))
+                    continue;
+                exteriorRenderers.Add(renderer);
+            }
+        }
+
+        private void SetInteriorVisible(bool visible)
+        {
+            if (interiorRoot != null && interiorRoot != gameObject && interiorRoot.activeSelf != visible)
+                interiorRoot.SetActive(visible);
+
+            if (!hideExteriorWhileDriving)
+                return;
+
+            foreach (Renderer renderer in exteriorRenderers)
+            {
+                if (renderer != null)
+                    renderer.enabled = !visible;
+            }
         }
 
         private void MoveWithCollision(float distance)

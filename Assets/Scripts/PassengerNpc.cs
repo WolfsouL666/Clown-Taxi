@@ -7,6 +7,7 @@ namespace ClownTaxi.Runtime
     public sealed class PassengerNpc : MonoBehaviour
     {
         [SerializeField] private float pickupRadius = 2.2f;
+        [SerializeField] private float seatedHeightOffset = 0.55f;
         [SerializeField] private float streetSearchRadius = 35f;
         [SerializeField] private Color pickupAreaColor = new Color(0.1f, 1f, 0.2f, 0.8f);
         [SerializeField] private float walkSpeed = 1.4f;
@@ -91,7 +92,7 @@ namespace ClownTaxi.Runtime
             if (ownCollider != null)
                 ownCollider.enabled = false;
             transform.SetParent(passengerSeat, false);
-            transform.localPosition = Vector3.zero;
+            transform.localPosition = Vector3.up * seatedHeightOffset;
             transform.localRotation = Quaternion.identity;
         }
 

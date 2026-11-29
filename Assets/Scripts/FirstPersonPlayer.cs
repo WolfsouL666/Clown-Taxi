@@ -15,6 +15,10 @@ namespace ClownTaxi.Runtime
         [SerializeField] private float lookSensitivity = 0.08f;
         [SerializeField] private float lookLimit = 85f;
 
+        [Header("==== LOOK BEHIND ====")]
+        [SerializeField] private float lookBehindAngle = 180f;
+        [SerializeField] private float lookBehindSpeed = 4f;
+
         [Header("==== REFERENCES ====")]
         [SerializeField] private Camera viewCamera;
         [SerializeField] private GameObject ui;
@@ -28,6 +32,9 @@ namespace ClownTaxi.Runtime
         private bool configured;
         private System.Action pickupCutsceneFinished;
         private string pickupMessage;
+        private float lookBehindBlend;
+        private float interiorYaw;
+        private float interiorPitch;
 
         public Camera ViewCamera => viewCamera;
         public GameObject UI => ui;
@@ -108,6 +115,31 @@ namespace ClownTaxi.Runtime
             }
         }
 
+        private void LateUpdate()
+        {
+            if (!GameMenu.IsPlaying || !driving || pickupCutscene || viewCamera == null)
+                return;
+
+            if (Mouse.current != null && Mouse.current.rightButton.isPressed)
+            {
+                Vector2 delta = Mouse.current.delta.ReadValue() * lookSensitivity;
+                interiorYaw = Mathf.Repeat(interiorYaw + delta.x + 180f, 360f) - 180f;
+                interiorPitch = Mathf.Clamp(interiorPitch - delta.y, -lookLimit, lookLimit);
+            }
+            else
+            {
+                float blend = 1f - Mathf.Exp(-10f * Time.deltaTime);
+                interiorYaw = Mathf.LerpAngle(interiorYaw, 0f, blend);
+                interiorPitch = Mathf.Lerp(interiorPitch, 0f, blend);
+            }
+
+            bool held = Keyboard.current != null && Keyboard.current.fKey.isPressed;
+            float target = held ? 1f : 0f;
+            lookBehindBlend = Mathf.MoveTowards(lookBehindBlend, target, Mathf.Max(0f, lookBehindSpeed) * Time.deltaTime);
+            float eased = Mathf.SmoothStep(0f, 1f, lookBehindBlend);
+            viewCamera.transform.localRotation = Quaternion.Euler(interiorPitch, interiorYaw + lookBehindAngle * eased, 0f);
+        }
+
         private void TryEnterTaxi()
         {
             if (TaxiController.Instance == null)
@@ -134,6 +166,9 @@ namespace ClownTaxi.Runtime
             Debug.Log($"[FirstPersonPlayer] SetDriving called: value={value}");
             driving = value;
             verticalVelocity = 0f;
+            lookBehindBlend = 0f;
+            interiorYaw = 0f;
+            interiorPitch = 0f;
             if (controller != null)
                 controller.enabled = false;
 
@@ -195,28 +230,33 @@ namespace ClownTaxi.Runtime
 
         private System.Collections.IEnumerator PickupCutscene(Transform passenger)
         {
+            Vector3 passengerPosition = passenger.localPosition;
             Transform originalParent = viewCamera.transform.parent;
             Vector3 originalPosition = viewCamera.transform.localPosition;
             Quaternion originalRotation = viewCamera.transform.localRotation;
+            float originalNearClipPlane = viewCamera.nearClipPlane;
             Transform taxi = TaxiController.Instance.transform;
             viewCamera.transform.SetParent(taxi, false);
-            viewCamera.transform.localPosition = new Vector3(0f, 1.35f, -2.7f);
+            viewCamera.transform.localPosition = new Vector3(0f, 1.6f, 0.55f);
+            viewCamera.nearClipPlane = 0.05f;
+            viewCamera.transform.rotation = Quaternion.LookRotation(passenger.position + taxi.up * 0.15f - viewCamera.transform.position, taxi.up);
             float elapsed = 0f;
             while (elapsed < 2.8f)
             {
                 elapsed += Time.deltaTime;
-                Vector3 target = passenger.position + Vector3.up * 0.75f;
-                viewCamera.transform.rotation = Quaternion.Slerp(viewCamera.transform.rotation, Quaternion.LookRotation(target - viewCamera.transform.position), 8f * Time.deltaTime);
+                Vector3 target = passenger.position + taxi.up * 0.15f;
+                viewCamera.transform.rotation = Quaternion.Slerp(viewCamera.transform.rotation, Quaternion.LookRotation(target - viewCamera.transform.position, taxi.up), 8f * Time.deltaTime);
                 passenger.localRotation = Quaternion.Euler(0f, Mathf.Sin(elapsed * 7f) * 12f, Mathf.Sin(elapsed * 9f) * 5f);
-                passenger.localPosition = new Vector3(0f, Mathf.Sin(elapsed * 8f) * 0.06f, 0f);
+                passenger.localPosition = passengerPosition + Vector3.up * (Mathf.Sin(elapsed * 8f) * 0.06f);
                 yield return null;
             }
 
-            passenger.localPosition = Vector3.zero;
+            passenger.localPosition = passengerPosition;
             passenger.localRotation = Quaternion.identity;
             viewCamera.transform.SetParent(originalParent, false);
             viewCamera.transform.localPosition = originalPosition;
             viewCamera.transform.localRotation = originalRotation;
+            viewCamera.nearClipPlane = originalNearClipPlane;
             pickupCutscene = false;
             pickupCutsceneFinished?.Invoke();
             pickupCutsceneFinished = null;

@@ -2382,6 +2382,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2402,6 +2403,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2422,6 +2424,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2442,6 +2445,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2462,6 +2466,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2482,6 +2487,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2502,6 +2508,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2522,6 +2529,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2542,6 +2550,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2562,6 +2571,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2582,6 +2592,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2602,6 +2613,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2622,6 +2634,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2642,6 +2655,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2662,6 +2676,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2682,6 +2697,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2702,6 +2718,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2722,6 +2739,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2742,6 +2760,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2762,6 +2781,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2782,6 +2802,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2802,6 +2823,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2822,6 +2844,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2842,6 +2865,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRadius: 2.2
+  seatedHeightOffset: 0.55
   streetSearchRadius: 35
   pickupAreaColor: {r: 0.1, g: 1, b: 0.2, a: 0.8}
   walkSpeed: 1.4
@@ -2956,6 +2980,8 @@ MonoBehaviour:
   interactionDistance: 5
   lookSensitivity: 0.08
   lookLimit: 85
+  lookBehindAngle: 180
+  lookBehindSpeed: 4
   viewCamera: {fileID: 1377957636}
   ui: {fileID: 0}
 --- !u!114 &89000002
@@ -2978,11 +3004,20 @@ MonoBehaviour:
   steeringWeight: 1
   steeringResponse: 8
   collisionPadding: 0.15
-  driverSeat: {fileID: 0}
-  cameraSeat: {fileID: 0}
-  exitPoint: {fileID: 0}
-  passengerSeat: {fileID: 0}
+  driverSeat: {fileID: 89020158}
+  cameraSeat: {fileID: 89020160}
+  exitPoint: {fileID: 89020162}
+  passengerSeat: {fileID: 89020164}
+  RearWindow: {fileID: 0}
   CarUI: {fileID: 852364388}
+  interiorRoot: {fileID: 89020001}
+  steeringWheel: {fileID: 89020104}
+  steeringWheelMaxAngle: 135
+  hideExteriorWhileDriving: 1
+  viewCamera: {fileID: 0}
+  lookBehindKey: 20
+  lookBehindAngle: 180
+  lookBehindSpeed: 540
 --- !u!1 &89000003
 GameObject:
   m_ObjectHideFlags: 0
@@ -3047,18 +3082,145 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 349293721}
   taxi: {fileID: 1265780804}
---- !u!114 &91000001
-MonoBehaviour:
+--- !u!1 &89020001 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6879454722103486755, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+  m_PrefabInstance: {fileID: 8170126714560669136}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &89020002 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+  m_PrefabInstance: {fileID: 8170126714560669136}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &89020104 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4802218694066974048, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+  m_PrefabInstance: {fileID: 8170126714560669136}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &89020157
+GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 89000003}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d94eac5f182d4cd4bdb521c8db6e18c3, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 89020158}
+  m_Layer: 0
+  m_Name: Driver Seat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &89020158
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89020157}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.1, z: 0.35}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1265780804}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &89020159
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 89020160}
+  m_Layer: 0
+  m_Name: Camera Seat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &89020160
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89020159}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.45, z: 0.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1265780804}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &89020161
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 89020162}
+  m_Layer: 0
+  m_Name: Exit Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &89020162
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89020161}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2.2, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1265780804}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &89020163
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 89020164}
+  m_Layer: 0
+  m_Name: Passenger Seat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &89020164
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89020163}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.9, z: -1.15}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1265780804}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &90000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3495,6 +3657,21 @@ MonoBehaviour:
   lineDuration: 5
   pauseBetweenLines: 4
   loop: 0
+--- !u!114 &91000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89000003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d94eac5f182d4cd4bdb521c8db6e18c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  backgroundColor: {r: 0.035, g: 0.05, b: 0.075, a: 0.96}
+  panelColor: {r: 0.065, g: 0.085, b: 0.12, a: 1}
+  accentColor: {r: 1, g: 0.77, b: 0.19, a: 1}
 --- !u!1 &91157338
 GameObject:
   m_ObjectHideFlags: 0
@@ -8767,7 +8944,7 @@ Transform:
   m_GameObject: {fileID: 294217731}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.65, z: 0}
+  m_LocalPosition: {x: 0, y: 0.349, z: 0}
   m_LocalScale: {x: 1.8, y: 0.7, z: 3.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9773,7 +9950,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: acf7a61b6892cad438dd8bae530e6f5d, type: 2}
+  - {fileID: 2100000, guid: c4fb510934058b14e96dd535dee1d49f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25426,8 +25603,8 @@ Transform:
   m_GameObject: {fileID: 898152498}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.25, z: -0.2}
-  m_LocalScale: {x: 1.5, y: 0.65, z: 1.8}
+  m_LocalPosition: {x: 0, y: 1.027, z: -0.414}
+  m_LocalScale: {x: 1.7310001, y: 0.65, z: 0.517086}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1265780804}
@@ -34095,7 +34272,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a534b2e1163fa4b4ebe23e5b342f5938, type: 2}
+  - {fileID: 2100000, guid: 67ccc0989cecb1a41a1705864036bc73, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -34249,7 +34426,7 @@ GameObject:
   - component: {fileID: 1265780804}
   - component: {fileID: 89000002}
   m_Layer: 0
-  m_Name: Taxi - Static Placeholder
+  m_Name: Taxi - Placeholder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34275,6 +34452,11 @@ Transform:
   - {fileID: 708711411}
   - {fileID: 2004515812}
   - {fileID: 348836553}
+  - {fileID: 89020002}
+  - {fileID: 89020158}
+  - {fileID: 89020160}
+  - {fileID: 89020162}
+  - {fileID: 89020164}
   m_Father: {fileID: 1177143403}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1269046805
@@ -53998,6 +54180,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2141306540}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &8170126714560669136
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1265780804}
+    m_Modifications:
+    - target: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1056260738742688875, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6879454722103486755, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
+      propertyPath: m_Name
+      value: Car Interior
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5d45f8abec86ff742b8a2b8f371159d6, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
