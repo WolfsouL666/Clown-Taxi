@@ -34,7 +34,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: BB_Engiclown_A_1_Cab
+  m_Name: Cab
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions:
@@ -49,7 +49,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 7d3b7cc17403777449ad2c61e495e0d1, type: 2}
+  m_Motion: {fileID: 7400000, guid: 4e04abe361528d544902ed3e080ef12d, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -223,7 +223,7 @@ AnimatorController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: EngiClown
+  m_Name: BigClown
   serializedVersion: 6
   m_AnimatorParameters:
   - m_Name: Collected
@@ -337,7 +337,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: BB_Engiclown_A_1_Transition
+  m_Name: Tran
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions:
@@ -351,7 +351,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: d17711e8d0be4374cb5f32d831a80c39, type: 2}
+  m_Motion: {fileID: 7400000, guid: 64bd82d68ff86fe479f104c8f92836d0, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -413,7 +413,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: BB_Engiclown_A_1_Idle
+  m_Name: Idle
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions:
@@ -427,7 +427,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 18b467e0cff2d5f48bcc74ecef7c5f85, type: 2}
+  m_Motion: {fileID: 7400000, guid: f1027760e40bbae4da5a70d23e211537, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 

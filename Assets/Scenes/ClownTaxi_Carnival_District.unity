@@ -15274,7 +15274,7 @@ GameObject:
   - component: {fileID: 88000003}
   - component: {fileID: 90000003}
   m_Layer: 0
-  m_Name: Clown NPC 01 - Grey Cylinder
+  m_Name: Clown NPC 01 - Pie Clown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15289,7 +15289,7 @@ Transform:
   m_GameObject: {fileID: 566703680}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -15, y: 1.04, z: -60.5}
+  m_LocalPosition: {x: -15, y: 1.412, z: -60.5}
   m_LocalScale: {x: 0.183408, y: 0.22926, z: 0.183408}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15344,7 +15344,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1516719662296622868, guid: b8c4d114cbaf60346805d35ad09b560a, type: 3}
+  m_Sprite: {fileID: -1961406729530362369, guid: a9851c467d05f3a41a7059e9e8add9c3, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -15365,7 +15365,7 @@ Animator:
   m_GameObject: {fileID: 566703680}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: adde10d898750ce49ab70cd98999f602, type: 2}
+  m_Controller: {fileID: 9100000, guid: 31c62c108eff85749bf49f62976a53dc, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -15396,10 +15396,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1.5676041
-  m_Height: 8.210989
+  m_Radius: 1.3377787
+  m_Height: 9.824788
   m_Direction: 1
-  m_Center: {x: 1.0676044, y: -0.06654318, z: 0}
+  m_Center: {x: 0.113210574, y: -0.8734558, z: 3.037799e-17}
 --- !u!1 &566865398
 GameObject:
   m_ObjectHideFlags: 0
@@ -18765,7 +18765,7 @@ GameObject:
   - component: {fileID: 88000005}
   - component: {fileID: 90000005}
   m_Layer: 0
-  m_Name: Clown NPC 17 - Grey Cylinder
+  m_Name: Clown NPC 17 - Engi Clown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43620,7 +43620,7 @@ GameObject:
   - component: {fileID: 88000016}
   - component: {fileID: 90000016}
   m_Layer: 0
-  m_Name: Clown NPC 15 - Grey Cylinder
+  m_Name: Clown NPC 15 - Star Clown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43635,8 +43635,8 @@ Transform:
   m_GameObject: {fileID: 1675105717}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -15, y: 1.04, z: -59.24}
-  m_LocalScale: {x: 0.183408, y: 0.22926, z: 0.183408}
+  m_LocalPosition: {x: -15, y: 1.097, z: -59.24}
+  m_LocalScale: {x: 0.19043253, y: 0.19117762, z: 0.183408}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1121807793}
@@ -43690,7 +43690,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1516719662296622868, guid: b8c4d114cbaf60346805d35ad09b560a, type: 3}
+  m_Sprite: {fileID: -6376355913257124911, guid: f5445343218bde743ab968ae552614bb, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -43711,7 +43711,7 @@ Animator:
   m_GameObject: {fileID: 1675105717}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: adde10d898750ce49ab70cd98999f602, type: 2}
+  m_Controller: {fileID: 9100000, guid: 67e3b282edebc4d4996192536f8b4805, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -43742,10 +43742,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1.5676041
-  m_Height: 8.210989
+  m_Radius: 1.4946756
+  m_Height: 9.480333
   m_Direction: 1
-  m_Center: {x: 1.0676044, y: -0.06654318, z: 0}
+  m_Center: {x: 0.17235318, y: -0.7012266, z: -1.3100722e-15}
 --- !u!1 &1675111720
 GameObject:
   m_ObjectHideFlags: 0
@@ -46935,7 +46935,7 @@ GameObject:
   - component: {fileID: 88000019}
   - component: {fileID: 90000019}
   m_Layer: 0
-  m_Name: Clown NPC 11 - Grey Cylinder
+  m_Name: Clown NPC 11 - SuChef Clown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46950,8 +46950,8 @@ Transform:
   m_GameObject: {fileID: 1839100699}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 15.5, y: 1.04, z: -85}
-  m_LocalScale: {x: 0.183408, y: 0.22926, z: 0.183408}
+  m_LocalPosition: {x: 15.5, y: 1.299, z: -85}
+  m_LocalScale: {x: 0.20888339, y: 0.22767495, z: 0.183408}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1121807793}
@@ -47005,7 +47005,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1516719662296622868, guid: b8c4d114cbaf60346805d35ad09b560a, type: 3}
+  m_Sprite: {fileID: -3636626322791528555, guid: bf59394175550254db3060b8b91c2f72, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -47026,7 +47026,7 @@ Animator:
   m_GameObject: {fileID: 1839100699}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: adde10d898750ce49ab70cd98999f602, type: 2}
+  m_Controller: {fileID: 9100000, guid: debc52b1c291442469d9fdc93525353d, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -47057,10 +47057,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1.5676041
-  m_Height: 8.210989
+  m_Radius: 1.4513758
+  m_Height: 9.567893
   m_Direction: 1
-  m_Center: {x: 1.0676044, y: -0.06654318, z: 0}
+  m_Center: {x: -0.13866587, y: -0.65953606, z: 0}
 --- !u!1 &1846025183
 GameObject:
   m_ObjectHideFlags: 0
@@ -49480,7 +49480,7 @@ GameObject:
   - component: {fileID: 88000021}
   - component: {fileID: 90000021}
   m_Layer: 0
-  m_Name: Clown NPC 03 - Grey Cylinder
+  m_Name: Clown NPC 03 - Big Clown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -49495,8 +49495,8 @@ Transform:
   m_GameObject: {fileID: 1916447641}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -43.572, y: 1.04, z: -40}
-  m_LocalScale: {x: 0.183408, y: 0.22926, z: 0.183408}
+  m_LocalPosition: {x: -43.572, y: 1.323, z: -40}
+  m_LocalScale: {x: 0.21836223, y: 0.17754777, z: 0.183408}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1121807793}
@@ -49550,7 +49550,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1516719662296622868, guid: b8c4d114cbaf60346805d35ad09b560a, type: 3}
+  m_Sprite: {fileID: 2975433417347695024, guid: 6b907b8a655d50043851eba6e6961531, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -49571,7 +49571,7 @@ Animator:
   m_GameObject: {fileID: 1916447641}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: adde10d898750ce49ab70cd98999f602, type: 2}
+  m_Controller: {fileID: 9100000, guid: efc75e85c9e92d541960b7c1b6c63a7d, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -49602,10 +49602,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1.5676041
-  m_Height: 8.210989
+  m_Radius: 1.630838
+  m_Height: 11.268444
   m_Direction: 1
-  m_Center: {x: 1.0676044, y: -0.06654318, z: 0}
+  m_Center: {x: -1.6899202, y: -1.1912026, z: 0.062106047}
 --- !u!1 &1918093476
 GameObject:
   m_ObjectHideFlags: 0
