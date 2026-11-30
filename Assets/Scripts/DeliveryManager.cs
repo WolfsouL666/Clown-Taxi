@@ -8,14 +8,12 @@ namespace ClownTaxi.Runtime
     public sealed class DeliveryManager : MonoBehaviour
     {
         [Header("==== MISSION ====")]
-        [SerializeField] private float pickupDistance = 4f;
         [SerializeField] private float dropOffDistance = 2.2f;
 
         [Header("==== MARKER ====")]
         [SerializeField] private Color markerColor = new Color(0.1f, 1f, 0.2f, 0.8f);
         [SerializeField] private float markerHeight = 0.04f;
 
-        private BlockoutMarker pickup;
         private GameObject markerObject;
         private bool passengerOnBoard;
         private bool configured;
@@ -36,34 +34,20 @@ namespace ClownTaxi.Runtime
                 return;
             configured = true;
             Instance = this;
-            pickup = null;
             dropOffs.Clear();
             BlockoutMarker[] markers = FindObjectsByType<BlockoutMarker>();
             foreach (BlockoutMarker marker in markers)
             {
-                if (pickup == null && marker.kind == BlockoutMarkerKind.Pickup)
-                    pickup = marker;
-                if (marker.kind == BlockoutMarkerKind.DropOff && IsBuildingTarget(marker.transform))
+                if (marker.kind == BlockoutMarkerKind.DropOff && marker.GetComponentInParent<PassengerNpc>() == null)
                     dropOffs.Add(marker);
             }
-            SetMarker(pickup == null ? null : pickup.transform);
+            SetMarker(null);
         }
 
         private void Awake()
         {
             Instance = this;
             Configure();
-        }
-
-        public void TryPickupAtTaxi(Vector3 taxiPosition)
-        {
-            if (passengerOnBoard || pickup == null || dropOffs.Count == 0 || Vector3.Distance(taxiPosition, pickup.transform.position) > pickupDistance)
-                return;
-
-            if (!SelectDestination())
-                return;
-            passengerOnBoard = true;
-            SetMarker(currentDestination);
         }
 
         public bool TryPickupNpc(PassengerNpc npc)
@@ -87,20 +71,36 @@ namespace ClownTaxi.Runtime
                 return;
 
             TaxiController taxi = FindAnyObjectByType<TaxiController>();
-            if (taxi == null || taxi.CutsceneActive || !FindSafeDisembarkPosition(taxi, destination.position, out Vector3 exitPosition))
+            if (taxi == null || taxi.CutsceneActive || DayNightSystem.IsResting || Mathf.Abs(taxi.Speed) > 1f ||
+                !FindSafeDisembarkPosition(taxi, destination.position, out Vector3 exitPosition))
                 return;
             passengerOnBoard = false;
             currentDestination = null;
             if (destinationObject != null)
                 Destroy(destinationObject);
-            SetMarker(pickup == null ? null : pickup.transform);
+            SetMarker(null);
             taxi.CompletePassengerRide(exitPosition);
-            FavorManager.EnsureInstance().AwardDeliveryFavor();
+            FavorManager favorManager = FavorManager.EnsureInstance();
+            BalanceAccount.EnsureInstance().AwardDeliveryPayment(favorManager.CurrentFavor);
+            favorManager.AwardDeliveryFavor();
+        }
+
+        public void CancelRide(TaxiController taxi)
+        {
+            if (!passengerOnBoard)
+                return;
+            passengerOnBoard = false;
+            currentDestination = null;
+            if (destinationObject != null)
+                Destroy(destinationObject);
+            destinationObject = null;
+            SetMarker(null);
+            taxi.CancelPassengerRide();
         }
 
         private void OnGUI()
         {
-            if (!GameMenu.IsPlaying) return;
+            if (!GameMenu.IsPlaying || DayNightSystem.IsResting) return;
             if (!passengerOnBoard || currentDestination == null)
                 return;
 
@@ -145,7 +145,11 @@ namespace ClownTaxi.Runtime
         private void SetMarker(Transform target)
         {
             if (markerObject != null)
+            {
+                markerObject.SetActive(false);
                 Destroy(markerObject);
+                markerObject = null;
+            }
             if (markerMaterial != null)
             {
                 Destroy(markerMaterial);
@@ -190,19 +194,6 @@ namespace ClownTaxi.Runtime
                 return true;
             }
             return false;
-        }
-
-        private bool IsBuildingTarget(Transform target)
-        {
-            if (target == null || target.GetComponentInParent<PassengerNpc>() != null)
-                return false;
-
-            return target.GetComponent<BlockoutLandmark>() != null || FindNearestBuilding(target.position) != null ||
-                target.name.Contains("Building") || target.name.Contains("House") || target.name.Contains("Academy") ||
-                target.name.Contains("Circus") || target.name.Contains("Pavilion") || target.name.Contains("Wheel") ||
-                target.name.Contains("Carousel") || target.name.Contains("Arcade") || target.name.Contains("Heights") ||
-                target.name.Contains("Hotel") || target.name.Contains("Apartments") || target.name.Contains("Store") ||
-                target.name.Contains("Garage");
         }
 
         private bool FindSafeDisembarkPosition(TaxiController taxi, Vector3 destination, out Vector3 exitPosition)
@@ -287,12 +278,9 @@ namespace ClownTaxi.Runtime
             Collider nearestRoad = null;
             float nearestDistance = float.MaxValue;
             Vector3 streetPosition = default;
-            GameObject[] sceneObjects = FindObjectsByType<GameObject>();
-            foreach (GameObject sceneObject in sceneObjects)
+            foreach (Collider roadCollider in StreetNetwork.Roads)
             {
-                if (!sceneObject.name.Contains("Road"))
-                    continue;
-                BoxCollider road = sceneObject.GetComponent<BoxCollider>();
+                BoxCollider road = roadCollider as BoxCollider;
                 if (road == null || !road.enabled || road.isTrigger)
                     continue;
                 Vector3 scale = road.transform.lossyScale;
@@ -305,27 +293,39 @@ namespace ClownTaxi.Runtime
                 Vector3 localPoint = road.transform.InverseTransformPoint(targetPosition) - road.center;
                 localPoint.x = Mathf.Clamp(localPoint.x, -halfSize.x + insetX, halfSize.x - insetX);
                 localPoint.z = Mathf.Clamp(localPoint.z, -halfSize.z + insetZ, halfSize.z - insetZ);
-                localPoint.y = halfSize.y;
-                Vector3 point = road.transform.TransformPoint(localPoint + road.center);
-                Collider[] padHits = Physics.OverlapBox(point + Vector3.up * 1.2f,
-                    new Vector3(dropOffDistance, 1f, dropOffDistance), Quaternion.identity,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                bool padBlocked = false;
-                foreach (Collider padHit in padHits)
+                Vector3 nearestLocalPoint = localPoint;
+                for (int attempt = 0; attempt < 9; attempt++)
                 {
-                    if (padHit == road)
+                    localPoint = nearestLocalPoint;
+                    bool alongX = halfSize.x * Mathf.Abs(scale.x) >= halfSize.z * Mathf.Abs(scale.z);
+                    float alongOffset = attempt == 0 ? 0f : ((attempt + 1) / 2) * inset * 2f * (attempt % 2 == 1 ? 1f : -1f);
+                    if (alongX)
+                        localPoint.x = Mathf.Clamp(localPoint.x + alongOffset / Mathf.Abs(scale.x), -halfSize.x + insetX, halfSize.x - insetX);
+                    else
+                        localPoint.z = Mathf.Clamp(localPoint.z + alongOffset / Mathf.Abs(scale.z), -halfSize.z + insetZ, halfSize.z - insetZ);
+                    localPoint.y = halfSize.y;
+                    Vector3 point = road.transform.TransformPoint(localPoint + road.center);
+                    Collider[] padHits = Physics.OverlapBox(point + Vector3.up * 1.2f,
+                        new Vector3(dropOffDistance, 1f, dropOffDistance), Quaternion.identity,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    bool padBlocked = false;
+                    foreach (Collider padHit in padHits)
+                    {
+                        if (StreetNetwork.IsStreetCollider(padHit) || StreetNetwork.IsDynamicActor(padHit) ||
+                            padHit.bounds.max.y <= point.y + 0.2f)
+                            continue;
+                        padBlocked = true;
+                        break;
+                    }
+                    if (padBlocked)
                         continue;
-                    padBlocked = true;
-                    break;
-                }
-                if (padBlocked)
-                    continue;
-                float distance = (point - targetPosition).sqrMagnitude;
-                if (distance < nearestDistance)
-                {
-                    nearestDistance = distance;
-                    nearestRoad = road;
-                    streetPosition = point;
+                    float distance = (point - targetPosition).sqrMagnitude;
+                    if (distance < nearestDistance)
+                    {
+                        nearestDistance = distance;
+                        nearestRoad = road;
+                        streetPosition = point;
+                    }
                 }
             }
 

@@ -32,7 +32,6 @@ namespace ClownTaxi.Runtime
         private const float WanderRadius = 7f;
         private static readonly RaycastHit[] groundHits = new RaycastHit[16];
         private static readonly RaycastHit[] blockHits = new RaycastHit[32];
-        private static readonly Collider[] pickupHits = new Collider[16];
         private static readonly List<PassengerNpc> pickupRequests = new List<PassengerNpc>();
         private static readonly List<Vector3> reservedPickups = new List<Vector3>();
 
@@ -74,6 +73,15 @@ namespace ClownTaxi.Runtime
         public bool IsCollected => collected;
         public bool WantsPickup => wantsPickup;
         public bool IsHeadingToCurb => headingToCurb;
+
+        public bool IsTaxiInPickupArea(TaxiController taxi)
+        {
+            if (!isActiveAndEnabled || collected || !wantsPickup || taxi == null)
+                return false;
+            if (taxi.IsNearPickupPoint(pickupPoint, pickupRadius))
+                return true;
+            return taxi.IsNearPickupPoint(transform.position - Vector3.up * GroundOffset(), 1.5f);
+        }
 
         private bool UseSidewalks => stayOnSidewalks && StreetNetwork.HasSidewalks;
 
@@ -174,21 +182,9 @@ namespace ClownTaxi.Runtime
             if (!wantsPickup)
                 return;
 
-            int count = Physics.OverlapSphereNonAlloc(pickupPoint, pickupRadius, pickupHits,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < count; i++)
-            {
-                Collider hit = pickupHits[i];
-                if (hit == null || hit == ownCollider)
-                    continue;
-
-                TaxiController taxi = hit.GetComponentInParent<TaxiController>();
-                if (taxi == null)
-                    continue;
-
+            TaxiController taxi = TaxiController.Instance;
+            if (IsTaxiInPickupArea(taxi))
                 taxi.TryPickUpNpc(this);
-                return;
-            }
         }
 
         public void SetInteracting(bool interacting, Transform lookTarget = null)
@@ -217,7 +213,6 @@ namespace ClownTaxi.Runtime
             else if (!paused && wasPaused)
             {
                 float pausedTime = Time.time - interactionStartTime;
-                requestEndTime += pausedTime;
                 curbDeadline += pausedTime;
                 targetTimeout += pausedTime;
                 nextRequestTime += pausedTime;
@@ -226,17 +221,20 @@ namespace ClownTaxi.Runtime
 
         private void OnDisable()
         {
-            if (wantsPickup || headingToCurb)
-            {
-                ReleasePickupRequest();
-                nextRequestTime = Time.time + Random.Range(requestDelayMin, requestDelayMax);
-            }
+            ReleasePickupRequest();
+            nextRequestTime = Time.time + Random.Range(requestDelayMin, requestDelayMax);
             SetInteracting(false);
             SetPlayerAttention(null, false);
         }
 
         private void UpdateLife()
         {
+            float now = Time.time;
+            if (wantsPickup && now >= requestEndTime)
+            {
+                CancelPickupRequest(now);
+                return;
+            }
             if (IsPausedByPlayer)
             {
                 Transform lookTarget = isInteracting ? interactionLookTarget : attentionLookTarget;
@@ -247,12 +245,9 @@ namespace ClownTaxi.Runtime
                 return;
             }
 
-            float now = Time.time;
             if (wantsPickup)
             {
                 FaceTowards(pickupPoint);
-                if (now >= requestEndTime)
-                    CancelPickupRequest(now);
                 return;
             }
 
@@ -287,7 +282,8 @@ namespace ClownTaxi.Runtime
 
         private static int CountActiveRequests()
         {
-            pickupRequests.RemoveAll(npc => npc == null);
+            pickupRequests.RemoveAll(npc => npc == null || !npc.isActiveAndEnabled || npc.collected ||
+                (!npc.wantsPickup && !npc.headingToCurb));
             return pickupRequests.Count;
         }
 
@@ -380,8 +376,6 @@ namespace ClownTaxi.Runtime
         private void CancelPickupRequest(float now)
         {
             ReleasePickupRequest();
-            if (anim != null && anim.isActiveAndEnabled)
-                anim.SetBool("Cab", false); //Eilaf
 
             nextRequestTime = now + Random.Range(requestDelayMin, requestDelayMax);
             pauseUntil = now + Random.Range(0.5f, 1.5f);
@@ -390,12 +384,19 @@ namespace ClownTaxi.Runtime
 
         private void ReleasePickupRequest()
         {
+            bool wasRequesting = wantsPickup || headingToCurb;
             wantsPickup = false;
             headingToCurb = false;
             blockedSince = 0f;
             pickupRequests.Remove(this);
             if (pickupArea != null)
                 pickupArea.SetActive(false);
+            if (anim != null && anim.isActiveAndEnabled)
+            {
+                anim.SetBool("Cab", false);
+                if (wasRequesting && !collected)
+                    anim.SetTrigger("Idle");
+            }
         }
 
         private MoveResult StepTowards(Vector3 target, float now)
@@ -609,6 +610,7 @@ namespace ClownTaxi.Runtime
         {
             pickupArea = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             pickupArea.name = $"{name} Street Pickup Area";
+            pickupArea.SetActive(false);
             pickupArea.transform.position = pickupPoint;
             pickupArea.transform.localScale = new Vector3(pickupRadius * 2f, 0.025f, pickupRadius * 2f);
             Collider areaCollider = pickupArea.GetComponent<Collider>();
@@ -630,7 +632,10 @@ namespace ClownTaxi.Runtime
         {
             pickupRequests.Remove(this);
             if (pickupArea != null)
+            {
+                pickupArea.SetActive(false);
                 Destroy(pickupArea);
+            }
             if (pickupMaterial != null)
                 Destroy(pickupMaterial);
         }

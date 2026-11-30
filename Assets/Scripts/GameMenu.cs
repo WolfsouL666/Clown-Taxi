@@ -143,7 +143,7 @@ namespace ClownTaxi.Runtime
             startButton = CreateButton(mainPanel.transform, "Start Game", 302f, true, () => Show(MenuState.Playing));
             CreateButton(mainPanel.transform, "Options", 370f, false, OpenOptions);
             CreateButton(mainPanel.transform, "Exit Game", 438f, false, QuitGame);
-            CreateText(mainPanel.transform, "WASD  DRIVE     E  INTERACT     ESC  PAUSE", 524f, 36f, 13, new Color(0.6f, 0.66f, 0.75f), FontStyle.Normal);
+            CreateText(mainPanel.transform, "WASD DRIVE   SPACE BRAKE   R SLEEP\nE INTERACT   ESC PAUSE", 524f, 48f, 13, new Color(0.6f, 0.66f, 0.75f), FontStyle.Normal);
 
             resumeButton = CreateButton(pausePanel.transform, "Resume", 290f, true, () => Show(MenuState.Playing));
             CreateButton(pausePanel.transform, "Options", 358f, false, OpenOptions);

@@ -111,7 +111,7 @@ namespace ClownTaxi.Runtime
 
         private void Update()
         {
-            if (!GameMenu.IsPlaying) return;
+            if (!GameMenu.IsPlaying || DayNightSystem.IsResting) return;
             if (driving)
             {
                 if (pickupCutscene)
@@ -284,7 +284,7 @@ namespace ClownTaxi.Runtime
 
         private void LateUpdate()
         {
-            if (!GameMenu.IsPlaying || !driving || pickupCutscene || viewCamera == null)
+            if (!GameMenu.IsPlaying || DayNightSystem.IsResting || !driving || pickupCutscene || viewCamera == null)
                 return;
 
             if (Mouse.current != null && Mouse.current.rightButton.isPressed)

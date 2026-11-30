@@ -211,7 +211,7 @@ namespace ClownTaxi.Runtime
 
         public void StartInteraction(FirstPersonPlayer player)
         {
-            if (!GameMenu.IsPlaying || player == null || player.IsDriving || !CanInteract(player.transform.position))
+            if (!GameMenu.IsPlaying || DayNightSystem.IsResting || player == null || player.IsDriving || !CanInteract(player.transform.position))
                 return;
 
             FavorManager.EnsureInstance();
@@ -321,7 +321,7 @@ namespace ClownTaxi.Runtime
 
         private void Update()
         {
-            if (!GameMenu.IsPlaying) return;
+            if (!GameMenu.IsPlaying || DayNightSystem.IsResting) return;
             if (!IsInteracting)
                 return;
             if (interactingPlayer == null || !interactingPlayer.isActiveAndEnabled || interactingPlayer.IsDriving ||

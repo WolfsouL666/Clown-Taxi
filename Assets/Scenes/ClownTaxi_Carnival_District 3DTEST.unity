@@ -45193,6 +45193,77 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Blockout.BlockoutMarker
   kind: 3
   locationName: Taxi Garage
+--- !u!1 &89001001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 89001002}
+  - component: {fileID: 89001003}
+  - component: {fileID: 89001004}
+  m_Layer: 0
+  m_Name: Shift Systems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &89001002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89001001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &89001003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89001001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b407125d4e8437f9b8cb71a5c2da3ed, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  realMinutesPerDay: 18
+  maximumEnergy: 100
+  energyDrainPerGameHour: 5
+  energyRestoredPerSleepHour: 20
+  napHours: 3
+  sleepDurationSeconds: 5
+  sunriseHour: 6
+  sunsetHour: 20
+  showHud: 1
+--- !u!114 &89001004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89001001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 841c49b1030f4f6b9b8acf76459a2e63, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  startingBalance: 0
+  baseDeliveryPay: 25
+  bonusPerFavor: 0.01
+  maxFavorBonus: 2
+  showHud: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -45200,3 +45271,4 @@ SceneRoots:
   - {fileID: 1177143403}
   - {fileID: 691972904}
   - {fileID: 89000004}
+  - {fileID: 89001002}

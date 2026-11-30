@@ -16,6 +16,12 @@ namespace ClownTaxi.Runtime
         [SerializeField] private float steeringWeight = 1f;
         [SerializeField] private float steeringResponse = 8f;
         [SerializeField] private float collisionPadding = 0.15f;
+        [SerializeField, Min(0.1f)] private float vehicleWeight = 2f;
+        [SerializeField, Min(0f)] private float coastDeceleration = 2.5f;
+        [SerializeField, Min(0.1f)] private float wheelbase = 3f;
+        [SerializeField, Range(1f, 45f)] private float maxSteerAngle = 32f;
+        [SerializeField, Range(0.1f, 1f)] private float highSpeedSteering = 0.45f;
+        [SerializeField, Min(0f)] private float maxPickupSpeed = 2f;
 
         [Header("==== REFERENCES ====")]
         [SerializeField] private Transform driverSeat;
@@ -23,7 +29,7 @@ namespace ClownTaxi.Runtime
         [SerializeField] private Transform exitPoint;
         [SerializeField] private Transform passengerSeat;
 
-        [Header("==== ANIM OBJECTS ====")]  //Eilaf added
+        [Header("==== ANIM OBJECTS ====")]
         [SerializeField] public GameObject RearWindow;
         [SerializeField] public GameObject CarUI;
 
@@ -41,7 +47,7 @@ namespace ClownTaxi.Runtime
         [Tooltip("Degrees per second for the look-behind blend.")]
         [SerializeField] private float lookBehindSpeed = 540f;
 
-        private Animator rearWindowAnim; //Eilaf added
+        private Animator rearWindowAnim;
 
         private FirstPersonPlayer occupant;
         private float speed;
@@ -49,6 +55,7 @@ namespace ClownTaxi.Runtime
         private bool cutsceneActive;
         private bool configured;
         private PassengerNpc boardedPassenger;
+        private Vector3 passengerPickupPosition;
         private PassengerDialogue passengerDialogue;
         private NpcInteraction rideInteraction;
         private GUIStyle dialogueStyle;
@@ -56,6 +63,9 @@ namespace ClownTaxi.Runtime
         private Vector3 localVehicleCenter;
         private Vector3 localVehicleHalfExtents;
         private bool vehicleBoundsCached;
+        private string pickupStatus;
+        private float pickupStatusUntil;
+        private float nextPickupAttemptTime;
 
         private Quaternion steeringWheelRestRotation = Quaternion.identity;
         private readonly List<Renderer> exteriorRenderers = new List<Renderer>();
@@ -73,6 +83,17 @@ namespace ClownTaxi.Runtime
         public Transform PassengerSeat => passengerSeat;
         public bool CutsceneActive => cutsceneActive;
         public bool IsLookingBehind => Mathf.Abs(lookBehindCurrent) > 0.01f;
+        public float Speed => speed;
+        public bool HasPassenger => boardedPassenger != null;
+
+        public bool IsNearPickupPoint(Vector3 point, float radius)
+        {
+            GetWorldVehicleBounds(transform.rotation, out Vector3 center, out Vector3 halfExtents);
+            Vector3 local = Quaternion.Inverse(transform.rotation) * (point - center);
+            float x = Mathf.Max(0f, Mathf.Abs(local.x) - halfExtents.x);
+            float z = Mathf.Max(0f, Mathf.Abs(local.z) - halfExtents.z);
+            return Mathf.Abs(point.y - center.y) <= halfExtents.y + 2f && x * x + z * z <= radius * radius;
+        }
 
         private void Awake()
         {
@@ -129,6 +150,8 @@ namespace ClownTaxi.Runtime
             CollectExteriorRenderers();
 
             SetInteriorVisible(false);
+            if (CarUI != null)
+                CarUI.SetActive(false);
 
             Debug.Log($"[TaxiController] Configured on {gameObject.name}");
         }
@@ -139,7 +162,7 @@ namespace ClownTaxi.Runtime
             if (occupant == null)
                 return;
 
-            if (cutsceneActive)
+            if (cutsceneActive || DayNightSystem.IsResting)
             {
                 speed = 0f;
                 steeringInput = 0f;
@@ -157,18 +180,23 @@ namespace ClownTaxi.Runtime
                 throttle = (Keyboard.current.wKey.isPressed ? 1f : 0f) - (Keyboard.current.sKey.isPressed ? 1f : 0f);
             }
 
-            float target = throttle >= 0f ? throttle * maxSpeed : throttle * reverseSpeed;
-            float rate = Mathf.Abs(target) > 0.01f ? acceleration : braking;
-            speed = Mathf.MoveTowards(speed, target, rate * Time.deltaTime);
+            bool brakeHeld = Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
+            bool changingDirection = throttle != 0f && speed * throttle < 0f;
+            float target = brakeHeld || changingDirection ? 0f : throttle >= 0f ? throttle * maxSpeed : throttle * reverseSpeed;
+            float rate = brakeHeld || changingDirection ? braking : throttle == 0f ? coastDeceleration : acceleration / Mathf.Max(0.1f, vehicleWeight);
+            speed = Mathf.MoveTowards(speed, target, Mathf.Max(0f, rate) * Time.deltaTime);
+            if (throttle == 0f && Mathf.Abs(speed) < 0.05f)
+                speed = 0f;
 
             float steeringTarget = 0f;
             if (Keyboard.current != null)
                 steeringTarget = (Keyboard.current.dKey.isPressed ? 1f : 0f) - (Keyboard.current.aKey.isPressed ? 1f : 0f);
 
-            steeringInput = Mathf.MoveTowards(steeringInput, steeringTarget, steeringResponse * Time.deltaTime);
-            float speedRatio = Mathf.Clamp01(Mathf.Abs(speed) / maxSpeed);
-            float direction = speed < -0.1f ? -1f : 1f;
-            float steeringAmount = steeringInput * steering * Mathf.Lerp(0.45f, 1f, speedRatio) * direction * steeringWeight;
+            steeringInput = Mathf.MoveTowards(steeringInput, steeringTarget, steeringResponse / Mathf.Max(0.1f, vehicleWeight) * Time.deltaTime);
+            float speedRatio = Mathf.Clamp01(Mathf.Abs(speed) / Mathf.Max(0.1f, maxSpeed));
+            float steerAngle = Mathf.Clamp(steeringInput * maxSteerAngle * (steering / 105f) * steeringWeight,
+                -45f, 45f) * Mathf.Lerp(1f, highSpeedSteering, speedRatio);
+            float steeringAmount = speed / Mathf.Max(0.1f, wheelbase) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
             Quaternion previousRotation = transform.rotation;
             Quaternion nextRotation = previousRotation * Quaternion.Euler(0f, steeringAmount * Time.deltaTime, 0f);
             if (CanOccupy(nextRotation))
@@ -177,7 +205,7 @@ namespace ClownTaxi.Runtime
 
             DeliveryManager.Instance?.TryCompleteAtTaxi(transform.position);
 
-            if (Keyboard.current != null && Keyboard.current.qKey.isPressed && rearWindowAnim != null) //Eilaf
+            if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame && rearWindowAnim != null)
             {
                 rearWindowAnim.SetTrigger("Close_open");
             }
@@ -282,19 +310,46 @@ namespace ClownTaxi.Runtime
 
         public void TryPickUpNpc(PassengerNpc npc)
         {
-            if (occupant == null || npc == null || !npc.WantsPickup || cutsceneActive || boardedPassenger != null || DeliveryManager.Instance == null)
+            if (occupant == null || npc == null || !npc.IsTaxiInPickupArea(this) || cutsceneActive || DayNightSystem.IsResting)
                 return;
+
+            pickupStatusUntil = Time.time + 0.25f;
+            if (boardedPassenger != null)
+            {
+                pickupStatus = "Finish your current delivery first";
+                return;
+            }
+            if (Mathf.Abs(speed) > maxPickupSpeed)
+            {
+                pickupStatus = "Hold SPACE to slow down and pick up the passenger";
+                return;
+            }
+            if (DeliveryManager.Instance == null)
+            {
+                pickupStatus = "Pickup unavailable: no Delivery Manager in this scene";
+                return;
+            }
+            if (Time.time < nextPickupAttemptTime)
+                return;
+            nextPickupAttemptTime = Time.time + 1f;
 
             if (DeliveryManager.Instance.TryPickupNpc(npc))
             {
+                pickupStatus = null;
+                passengerPickupPosition = npc.transform.position;
                 boardedPassenger = npc;
                 npc.BoardTaxi(passengerSeat);
                 cutsceneActive = true;
                 speed = 0f;
                 steeringInput = 0f;
                 ResetLookBehind();
-                occupant.BeginPickupCutscene(npc, DeliveryManager.Instance.CurrentDestinationName, EndPickupCutscene);
+                if (occupant.ViewCamera != null)
+                    occupant.BeginPickupCutscene(npc, DeliveryManager.Instance.CurrentDestinationName, EndPickupCutscene);
+                else
+                    EndPickupCutscene();
             }
+            else
+                pickupStatus = "Pickup unavailable: no clear drop-off location";
         }
 
         private void EndPickupCutscene()
@@ -343,6 +398,7 @@ namespace ClownTaxi.Runtime
             if (CarUI != null)
                 CarUI.SetActive(true);
             occupant = player;
+            DayNightSystem.EnsureInstance().StartShift();
             SetInteriorVisible(true);
             player.SetDriving(true, driverSeat, this);
             activeViewCamera = ResolveViewCamera(player);
@@ -354,8 +410,15 @@ namespace ClownTaxi.Runtime
 
         public void TryExit(FirstPersonPlayer player)
         {
-            if (!cutsceneActive && player != null && occupant == player)
+            if (!cutsceneActive && !DayNightSystem.IsResting && Mathf.Abs(speed) < 0.5f && player != null && occupant == player)
                 Exit();
+        }
+
+        public void StopDriving()
+        {
+            speed = 0f;
+            steeringInput = 0f;
+            ResetLookBehind();
         }
 
         private void Exit()
@@ -386,6 +449,11 @@ namespace ClownTaxi.Runtime
             passenger.Disembark(streetPosition);
         }
 
+        public void CancelPassengerRide()
+        {
+            CompletePassengerRide(passengerPickupPosition);
+        }
+
         private void OnDisable()
         {
             ResetLookBehind();
@@ -401,7 +469,10 @@ namespace ClownTaxi.Runtime
         private void OnGUI()
         {
             if (!GameMenu.IsPlaying) return;
-            if (!IsOccupied || cutsceneActive || boardedPassenger == null)
+            if (IsOccupied && !DayNightSystem.IsResting && !cutsceneActive &&
+                pickupStatus != null && Time.time < pickupStatusUntil)
+                GUI.Box(new Rect(Screen.width * 0.15f, Screen.height * 0.7f, Screen.width * 0.7f, 36f), pickupStatus);
+            if (!IsOccupied || cutsceneActive || DayNightSystem.IsResting || boardedPassenger == null)
                 return;
             string rideLine = CurrentRideLine;
             if (string.IsNullOrWhiteSpace(rideLine))
