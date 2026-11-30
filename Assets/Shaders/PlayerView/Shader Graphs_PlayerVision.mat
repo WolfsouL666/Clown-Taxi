@@ -37,11 +37,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _ColorResolution: 8
+    - _ColorResolution: 10
     - _Constrast: 1
-    - _DitherSpread: 0.03
-    - _Saturation: 0
+    - _DitherSpread: 0.002
+    - _Saturation: 1
     m_Colors:
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.8113208, g: 0.8113208, b: 0.8113208, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
