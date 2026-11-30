@@ -38,7 +38,7 @@ namespace ClownTaxi.Runtime
             Instance = this;
             pickup = null;
             dropOffs.Clear();
-            BlockoutMarker[] markers = FindObjectsByType<BlockoutMarker>(FindObjectsSortMode.None);
+            BlockoutMarker[] markers = FindObjectsByType<BlockoutMarker>();
             foreach (BlockoutMarker marker in markers)
             {
                 if (pickup == null && marker.kind == BlockoutMarkerKind.Pickup)
@@ -86,15 +86,16 @@ namespace ClownTaxi.Runtime
             if (!passengerOnBoard || destination == null || horizontalOffset.magnitude > dropOffDistance)
                 return;
 
-            TaxiController taxi = FindFirstObjectByType<TaxiController>();
+            TaxiController taxi = FindAnyObjectByType<TaxiController>();
             if (taxi == null || taxi.CutsceneActive || !FindSafeDisembarkPosition(taxi, destination.position, out Vector3 exitPosition))
                 return;
-            taxi.CompletePassengerRide(exitPosition);
             passengerOnBoard = false;
             currentDestination = null;
             if (destinationObject != null)
                 Destroy(destinationObject);
             SetMarker(pickup == null ? null : pickup.transform);
+            taxi.CompletePassengerRide(exitPosition);
+            FavorManager.EnsureInstance().AwardDeliveryFavor();
         }
 
         private void OnGUI()
@@ -103,7 +104,7 @@ namespace ClownTaxi.Runtime
             if (!passengerOnBoard || currentDestination == null)
                 return;
 
-            TaxiController taxi = FindFirstObjectByType<TaxiController>();
+            TaxiController taxi = FindAnyObjectByType<TaxiController>();
             if (taxi == null || !taxi.IsOccupied || taxi.CutsceneActive)
                 return;
 
@@ -256,7 +257,7 @@ namespace ClownTaxi.Runtime
 
         private Transform FindNearestBuilding(Vector3 position)
         {
-            GameObject[] sceneObjects = FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+            GameObject[] sceneObjects = FindObjectsByType<GameObject>();
             Transform nearest = null;
             float nearestDistance = float.MaxValue;
             foreach (GameObject sceneObject in sceneObjects)
@@ -286,7 +287,7 @@ namespace ClownTaxi.Runtime
             Collider nearestRoad = null;
             float nearestDistance = float.MaxValue;
             Vector3 streetPosition = default;
-            GameObject[] sceneObjects = FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+            GameObject[] sceneObjects = FindObjectsByType<GameObject>();
             foreach (GameObject sceneObject in sceneObjects)
             {
                 if (!sceneObject.name.Contains("Road"))

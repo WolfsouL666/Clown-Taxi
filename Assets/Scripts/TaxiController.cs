@@ -50,7 +50,9 @@ namespace ClownTaxi.Runtime
         private bool configured;
         private PassengerNpc boardedPassenger;
         private PassengerDialogue passengerDialogue;
+        private NpcInteraction rideInteraction;
         private GUIStyle dialogueStyle;
+        private readonly GUIContent rideLineContent = new GUIContent();
         private Vector3 localVehicleCenter;
         private Vector3 localVehicleHalfExtents;
         private bool vehicleBoundsCached;
@@ -146,6 +148,8 @@ namespace ClownTaxi.Runtime
 
             if (boardedPassenger != null && passengerDialogue != null)
                 passengerDialogue.Tick(Time.deltaTime);
+            if (boardedPassenger != null && rideInteraction != null)
+                rideInteraction.TickRide(Time.deltaTime);
 
             float throttle = 0f;
             if (Keyboard.current != null)
@@ -299,9 +303,39 @@ namespace ClownTaxi.Runtime
             if (boardedPassenger == null)
                 return;
 
+            rideInteraction = boardedPassenger.GetComponentInChildren<NpcInteraction>();
+            if (rideInteraction != null && rideInteraction.isActiveAndEnabled && rideInteraction.BeginRide())
+            {
+                passengerDialogue = null;
+                return;
+            }
+
+            rideInteraction = null;
             passengerDialogue = boardedPassenger.GetComponentInChildren<PassengerDialogue>();
             if (passengerDialogue != null && passengerDialogue.isActiveAndEnabled)
                 passengerDialogue.BeginRide();
+        }
+
+        private string CurrentRideLine
+        {
+            get
+            {
+                if (passengerDialogue != null && passengerDialogue.isActiveAndEnabled)
+                    return passengerDialogue.CurrentLine;
+                if (rideInteraction != null && rideInteraction.isActiveAndEnabled)
+                    return rideInteraction.CurrentRideLine;
+                return null;
+            }
+        }
+
+        private void EndRideDialogue()
+        {
+            if (passengerDialogue != null)
+                passengerDialogue.EndRide();
+            passengerDialogue = null;
+            if (rideInteraction != null)
+                rideInteraction.EndRide();
+            rideInteraction = null;
         }
 
         private void Enter(FirstPersonPlayer player)
@@ -342,9 +376,7 @@ namespace ClownTaxi.Runtime
 
         public void CompletePassengerRide(Vector3 streetPosition)
         {
-            if (passengerDialogue != null)
-                passengerDialogue.EndRide();
-            passengerDialogue = null;
+            EndRideDialogue();
 
             if (boardedPassenger == null)
                 return;
@@ -357,9 +389,7 @@ namespace ClownTaxi.Runtime
         private void OnDisable()
         {
             ResetLookBehind();
-            if (passengerDialogue != null)
-                passengerDialogue.EndRide();
-            passengerDialogue = null;
+            EndRideDialogue();
         }
 
         private void OnDestroy()
@@ -371,8 +401,10 @@ namespace ClownTaxi.Runtime
         private void OnGUI()
         {
             if (!GameMenu.IsPlaying) return;
-            if (!IsOccupied || cutsceneActive || boardedPassenger == null || passengerDialogue == null ||
-                !passengerDialogue.isActiveAndEnabled || string.IsNullOrWhiteSpace(passengerDialogue.CurrentLine))
+            if (!IsOccupied || cutsceneActive || boardedPassenger == null)
+                return;
+            string rideLine = CurrentRideLine;
+            if (string.IsNullOrWhiteSpace(rideLine))
                 return;
 
             if (dialogueStyle == null)
@@ -388,7 +420,8 @@ namespace ClownTaxi.Runtime
 
             dialogueStyle.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.03f), 16, 28);
             float width = Mathf.Min(760f, Screen.width * 0.85f);
-            GUIContent content = new GUIContent(passengerDialogue.CurrentLine);
+            GUIContent content = rideLineContent;
+            content.text = rideLine;
             float height = dialogueStyle.CalcHeight(content, width - 32f) + 24f;
             Rect panel = new Rect((Screen.width - width) * 0.5f, Screen.height * 0.85f - height, width, height);
             Color previousColor = GUI.color;

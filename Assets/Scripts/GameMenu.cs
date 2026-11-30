@@ -126,7 +126,7 @@ namespace ClownTaxi.Runtime
             scaler.referenceResolution = new Vector2(800f, 800f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-            if (FindFirstObjectByType<EventSystem>() == null)
+            if (FindAnyObjectByType<EventSystem>() == null)
             {
                 GameObject events = new GameObject("Menu Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
                 events.transform.SetParent(transform, false);

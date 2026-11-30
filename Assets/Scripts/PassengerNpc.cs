@@ -15,35 +15,74 @@ namespace ClownTaxi.Runtime
         [SerializeField] private float requestDelayMax = 22f;
         [SerializeField] private float requestDuration = 35f;
         [SerializeField] [Range(0f, 1f)] private float requestChance = 0.35f;
+        [Tooltip("How many NPCs in the whole city may be calling a cab at the same time.")]
+        [SerializeField, Min(0)] private int maxNpcsCallingCab = 2;
 
-        private readonly List<Collider> roadColliders = new List<Collider>();
-        private readonly List<Waypoint> waypoints = new List<Waypoint>();
+        [Header("==== SIDEWALK ====")]
+        [Tooltip("Walk along the Sidewalk objects instead of the road edges. Falls back to road edges when the scene has no sidewalks.")]
+        [SerializeField] private bool stayOnSidewalks = true;
+        [Tooltip("How far from the road edge the NPC stands on the curb while hailing a cab.")]
+        [SerializeField, Min(0f)] private float curbStandOffset = 0.7f;
+        [Tooltip("Seconds the NPC may spend walking to the curb before giving up on the cab request.")]
+        [SerializeField, Min(1f)] private float curbWalkTimeout = 25f;
+        [SerializeField] private bool allowRoadCrossing = true;
+        [SerializeField, Range(0f, 1f)] private float roadCrossingChance = 0.15f;
+        [SerializeField, Min(0f)] private float maxCrossingDistance = 10f;
+
+        private const float WanderRadius = 7f;
+        private static readonly RaycastHit[] groundHits = new RaycastHit[16];
+        private static readonly RaycastHit[] blockHits = new RaycastHit[32];
+        private static readonly Collider[] pickupHits = new Collider[16];
+        private static readonly List<PassengerNpc> pickupRequests = new List<PassengerNpc>();
+        private static readonly List<Vector3> reservedPickups = new List<Vector3>();
+
+        private readonly List<Vector3> candidateTargets = new List<Vector3>();
+        private readonly List<float> candidateWeights = new List<float>();
         private bool collected;
+        private bool isInteracting;
+        private Transform interactionLookTarget;
         private bool wantsPickup;
+        private bool headingToCurb;
         private Collider ownCollider;
         private Animator anim; //Eilaf added
         private Vector3 pickupPoint;
+        private Vector3 curbPoint;
         private GameObject pickupArea;
         private Material pickupMaterial;
         private Vector3 walkTarget;
+        private Vector3 lastHeading;
         private float nextRequestTime;
         private float requestEndTime;
+        private float curbDeadline;
         private float pauseUntil;
         private float targetTimeout;
         private float blockedSince;
+        private float interactionStartTime;
+        private bool hasPlayerAttention;
+        private Transform attentionLookTarget;
         private Vector3 originalWorldScale = Vector3.one;
         private bool configured;
-        private bool hasPickupPoint;
         private Vector3 previousTarget;
 
-        private struct Waypoint
+        private enum MoveResult
         {
-            public Vector3 point;
-            public Collider road;
+            Moving,
+            Arrived,
+            Blocked
         }
 
         public bool IsCollected => collected;
         public bool WantsPickup => wantsPickup;
+        public bool IsHeadingToCurb => headingToCurb;
+
+        private bool UseSidewalks => stayOnSidewalks && StreetNetwork.HasSidewalks;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetRequests()
+        {
+            pickupRequests.Clear();
+            reservedPickups.Clear();
+        }
 
         private void Awake()
         {
@@ -57,12 +96,12 @@ namespace ClownTaxi.Runtime
                 return;
             ownCollider = GetComponent<Collider>();
             originalWorldScale = transform.lossyScale;
-            CacheRoads();
-            pickupPoint = FindStreetPickupPoint();
+            StreetNetwork.EnsureBuilt();
+            pickupPoint = transform.position;
             CreatePickupArea();
             pickupArea.SetActive(false);
-            walkTarget = SelectWalkTarget();
-            targetTimeout = Time.time + 14f;
+            lastHeading = transform.forward;
+            ChooseWalkTarget(Time.time);
             pauseUntil = Time.time + Random.Range(0.5f, 2.5f);
             nextRequestTime = Time.time + Random.Range(requestDelayMin, requestDelayMax);
             configured = true;
@@ -71,8 +110,7 @@ namespace ClownTaxi.Runtime
         public void Collect()
         {
             collected = true;
-            if (pickupArea != null)
-                pickupArea.SetActive(false);
+            ReleasePickupRequest();
             if (ownCollider != null)
                 ownCollider.enabled = false;
             gameObject.SetActive(false);
@@ -80,15 +118,14 @@ namespace ClownTaxi.Runtime
 
         public void BoardTaxi(Transform passengerSeat)
         {
+            SetInteracting(false);
             collected = true;
-            wantsPickup = false;
+            ReleasePickupRequest();
             if (anim != null)
             {
                 anim.SetBool("Collected", true); //Eilaf
                 anim.SetBool("Cab", false); //Eilaf
             }
-            if (pickupArea != null)
-                pickupArea.SetActive(false);
             if (ownCollider != null)
                 ownCollider.enabled = false;
             transform.SetParent(passengerSeat, false);
@@ -99,7 +136,7 @@ namespace ClownTaxi.Runtime
         public void Disembark(Vector3 streetPosition)
         {
             collected = false;
-            wantsPickup = false;
+            ReleasePickupRequest();
             if (anim != null)
             {
                 anim.SetTrigger("Idle"); //Eilaf
@@ -113,14 +150,9 @@ namespace ClownTaxi.Runtime
             if (ownCollider != null)
                 ownCollider.enabled = true;
             transform.position = GroundPoint(streetPosition);
-            pickupPoint = FindStreetPickupPoint();
-            if (pickupArea != null)
-            {
-                pickupArea.transform.position = pickupPoint;
-                pickupArea.SetActive(false);
-            }
-            walkTarget = SelectWalkTarget();
-            targetTimeout = Time.time + 14f;
+            lastHeading = transform.forward;
+            previousTarget = transform.position;
+            ChooseWalkTarget(Time.time);
             blockedSince = 0f;
             pauseUntil = Time.time + Random.Range(0.5f, 2f);
             nextRequestTime = Time.time + Random.Range(requestDelayMin, requestDelayMax);
@@ -142,11 +174,12 @@ namespace ClownTaxi.Runtime
             if (!wantsPickup)
                 return;
 
-            Collider[] hits = Physics.OverlapSphere(pickupPoint, pickupRadius,
+            int count = Physics.OverlapSphereNonAlloc(pickupPoint, pickupRadius, pickupHits,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            foreach (Collider hit in hits)
+            for (int i = 0; i < count; i++)
             {
-                if (hit == ownCollider)
+                Collider hit = pickupHits[i];
+                if (hit == null || hit == ownCollider)
                     continue;
 
                 TaxiController taxi = hit.GetComponentInParent<TaxiController>();
@@ -158,57 +191,220 @@ namespace ClownTaxi.Runtime
             }
         }
 
+        public void SetInteracting(bool interacting, Transform lookTarget = null)
+        {
+            bool wasPaused = IsPausedByPlayer;
+            isInteracting = interacting;
+            interactionLookTarget = interacting ? lookTarget : null;
+            UpdatePauseClock(wasPaused);
+        }
+
+        public void SetPlayerAttention(Transform lookTarget, bool attention)
+        {
+            bool wasPaused = IsPausedByPlayer;
+            hasPlayerAttention = attention;
+            attentionLookTarget = attention ? lookTarget : null;
+            UpdatePauseClock(wasPaused);
+        }
+
+        private bool IsPausedByPlayer => isInteracting || hasPlayerAttention;
+
+        private void UpdatePauseClock(bool wasPaused)
+        {
+            bool paused = IsPausedByPlayer;
+            if (paused && !wasPaused)
+                interactionStartTime = Time.time;
+            else if (!paused && wasPaused)
+            {
+                float pausedTime = Time.time - interactionStartTime;
+                requestEndTime += pausedTime;
+                curbDeadline += pausedTime;
+                targetTimeout += pausedTime;
+                nextRequestTime += pausedTime;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (wantsPickup || headingToCurb)
+            {
+                ReleasePickupRequest();
+                nextRequestTime = Time.time + Random.Range(requestDelayMin, requestDelayMax);
+            }
+            SetInteracting(false);
+            SetPlayerAttention(null, false);
+        }
+
         private void UpdateLife()
         {
+            if (IsPausedByPlayer)
+            {
+                Transform lookTarget = isInteracting ? interactionLookTarget : attentionLookTarget;
+                if (lookTarget != null)
+                    FaceTowards(lookTarget.position);
+                else if (wantsPickup)
+                    FaceTowards(pickupPoint);
+                return;
+            }
+
             float now = Time.time;
             if (wantsPickup)
             {
-                pickupPoint = FindStreetPickupPoint();
-                pickupArea.transform.position = pickupPoint;
+                FaceTowards(pickupPoint);
                 if (now >= requestEndTime)
-                {
-                    wantsPickup = false;
-                    pickupArea.SetActive(false);
-                    if (anim != null)
-                        anim.SetBool("Cab", false); //Eilaf
+                    CancelPickupRequest(now);
+                return;
+            }
 
-                    nextRequestTime = now + Random.Range(requestDelayMin, requestDelayMax);
-                }
+            if (headingToCurb)
+            {
+                UpdateCurbApproach(now);
                 return;
             }
 
             if (now >= nextRequestTime)
             {
                 nextRequestTime = now + Random.Range(requestDelayMin, requestDelayMax);
-                if (Random.value <= requestChance)
-                {
-                    pickupPoint = FindStreetPickupPoint();
-                    if (!hasPickupPoint)
-                        return;
-                    pickupArea.transform.position = pickupPoint;
-                    wantsPickup = true;
-                    if (anim != null)
-                        anim.SetBool("Cab", true); //Eilaf
-                    requestEndTime = now + requestDuration;
-                    pickupArea.SetActive(true);
+                if (CountActiveRequests() < maxNpcsCallingCab && Random.value <= requestChance && TryStartPickupRequest(now))
                     return;
-                }
             }
 
             if (now < pauseUntil)
                 return;
 
-            Vector3 direction = walkTarget - transform.position;
-            direction.y = 0f;
-            float distance = direction.magnitude;
-            if (distance < 0.35f || now >= targetTimeout)
+            MoveResult result = StepTowards(walkTarget, now);
+            if (result == MoveResult.Arrived || now >= targetTimeout)
             {
-                walkTarget = SelectWalkTarget();
-                targetTimeout = now + Random.Range(6f, 14f);
-                pauseUntil = now + Random.Range(0.8f, 3f);
+                ChooseWalkTarget(now);
+                if (!IsStandingOnRoad())
+                    pauseUntil = now + Random.Range(0.8f, 3f);
+            }
+            else if (result == MoveResult.Blocked)
+            {
+                ChooseWalkTarget(now);
+            }
+        }
+
+        private static int CountActiveRequests()
+        {
+            pickupRequests.RemoveAll(npc => npc == null);
+            return pickupRequests.Count;
+        }
+
+        private void ChooseWalkTarget(float now)
+        {
+            walkTarget = SelectWalkTarget();
+            Vector3 offset = walkTarget - transform.position;
+            offset.y = 0f;
+            targetTimeout = now + offset.magnitude / Mathf.Max(0.1f, walkSpeed) * 1.5f + 2f;
+            blockedSince = 0f;
+        }
+
+        private bool IsStandingOnRoad()
+        {
+            return UseSidewalks && StreetNetwork.IsOnRoad(transform.position, 0.2f);
+        }
+
+        private bool TryStartPickupRequest(float now)
+        {
+            if (UseSidewalks)
+            {
+                reservedPickups.Clear();
+                foreach (PassengerNpc other in pickupRequests)
+                {
+                    if (other != null && other != this)
+                        reservedPickups.Add(other.pickupPoint);
+                }
+                if (!StreetNetwork.TryFindCurb(transform.position, streetSearchRadius, curbStandOffset, pickupRadius + 0.05f,
+                    allowRoadCrossing, maxCrossingDistance, reservedPickups, pickupRadius * 2f, out Vector3 curb, out Vector3 pickup))
+                    return false;
+                curbPoint = curb;
+                pickupPoint = pickup;
+                headingToCurb = true;
+                curbDeadline = now + curbWalkTimeout;
                 blockedSince = 0f;
+                if (!pickupRequests.Contains(this))
+                    pickupRequests.Add(this);
+                return true;
+            }
+
+            if (!StreetNetwork.TryFindStreetPickupPoint(transform.position, streetSearchRadius, pickupRadius + 0.05f, out Vector3 point))
+                return false;
+            pickupPoint = point;
+            BeginWaitingForCab(now);
+            return true;
+        }
+
+        private void UpdateCurbApproach(float now)
+        {
+            if (now >= curbDeadline)
+            {
+                CancelPickupRequest(now);
                 return;
             }
+
+            MoveResult result = StepTowards(curbPoint, now);
+            if (result == MoveResult.Arrived)
+            {
+                BeginWaitingForCab(now);
+                return;
+            }
+            if (result != MoveResult.Blocked)
+                return;
+
+            Vector3 remaining = curbPoint - transform.position;
+            remaining.y = 0f;
+            if (remaining.magnitude <= 1.5f)
+                BeginWaitingForCab(now);
+            else
+                CancelPickupRequest(now);
+        }
+
+        private void BeginWaitingForCab(float now)
+        {
+            headingToCurb = false;
+            wantsPickup = true;
+            blockedSince = 0f;
+            requestEndTime = now + requestDuration;
+            if (!pickupRequests.Contains(this))
+                pickupRequests.Add(this);
+            if (pickupArea != null)
+            {
+                pickupArea.transform.position = pickupPoint;
+                pickupArea.SetActive(true);
+            }
+            if (anim != null)
+                anim.SetBool("Cab", true); //Eilaf
+        }
+
+        private void CancelPickupRequest(float now)
+        {
+            ReleasePickupRequest();
+            if (anim != null && anim.isActiveAndEnabled)
+                anim.SetBool("Cab", false); //Eilaf
+
+            nextRequestTime = now + Random.Range(requestDelayMin, requestDelayMax);
+            pauseUntil = now + Random.Range(0.5f, 1.5f);
+            ChooseWalkTarget(now);
+        }
+
+        private void ReleasePickupRequest()
+        {
+            wantsPickup = false;
+            headingToCurb = false;
+            blockedSince = 0f;
+            pickupRequests.Remove(this);
+            if (pickupArea != null)
+                pickupArea.SetActive(false);
+        }
+
+        private MoveResult StepTowards(Vector3 target, float now)
+        {
+            Vector3 direction = target - transform.position;
+            direction.y = 0f;
+            float distance = direction.magnitude;
+            if (distance < 0.35f)
+                return MoveResult.Arrived;
 
             Vector3 heading = direction / distance;
             float step = Mathf.Min(walkSpeed * Time.deltaTime, distance);
@@ -216,236 +412,141 @@ namespace ClownTaxi.Runtime
             {
                 if (blockedSince <= 0f)
                     blockedSince = now;
-                if (now - blockedSince > 1.25f)
-                {
-                    walkTarget = SelectWalkTarget();
-                    targetTimeout = now + Random.Range(5f, 10f);
-                    blockedSince = 0f;
-                }
-                return;
+                return now - blockedSince > 1.25f ? MoveResult.Blocked : MoveResult.Moving;
             }
 
             blockedSince = 0f;
             transform.position = GroundPoint(transform.position + heading * step);
-            transform.rotation = Quaternion.Slerp(transform.rotation,
-                Quaternion.LookRotation(heading), 7f * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(heading), 7f * Time.deltaTime);
+            lastHeading = heading;
+            return MoveResult.Moving;
         }
 
-        private void CacheRoads()
+        private void FaceTowards(Vector3 point)
         {
-            roadColliders.Clear();
-            waypoints.Clear();
-            Collider[] colliders = FindObjectsByType<Collider>(FindObjectsSortMode.None);
-            foreach (Collider candidate in colliders)
-            {
-                if (candidate == ownCollider || !candidate.enabled || candidate.isTrigger || !candidate.gameObject.name.Contains("Road"))
-                    continue;
-
-                roadColliders.Add(candidate);
-                Bounds bounds = candidate.bounds;
-                BoxCollider box = candidate as BoxCollider;
-                Bounds rect = box != null ? new Bounds(box.center, box.size) : bounds;
-                bool alongX = rect.size.x >= rect.size.z;
-                float length = alongX ? bounds.size.x : bounds.size.z;
-                int steps = Mathf.Max(1, Mathf.CeilToInt(length / 4f));
-                for (int i = 0; i <= steps; i++)
-                {
-                    for (int side = 0; side < 2; side++)
-                    {
-                        Vector3 sample = alongX
-                            ? new Vector3(Mathf.Lerp(rect.min.x, rect.max.x, (float)i / steps), rect.max.y, side == 0 ? rect.min.z : rect.max.z)
-                            : new Vector3(side == 0 ? rect.min.x : rect.max.x, rect.max.y, Mathf.Lerp(rect.min.z, rect.max.z, (float)i / steps));
-                        if (box != null)
-                            sample = box.transform.TransformPoint(sample);
-                        Vector3 point;
-                        if (TryRoadPoint(candidate, sample, 0.6f, out point))
-                            AddWaypoint(candidate, point);
-                    }
-                }
-            }
-        }
-
-        private void AddWaypoint(Collider road, Vector3 point)
-        {
-            waypoints.Add(new Waypoint { road = road, point = point });
+            Vector3 direction = point - transform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 7f * Time.deltaTime);
         }
 
         private Vector3 SelectWalkTarget()
         {
-            List<int> candidates = new List<int>();
+            bool sidewalks = UseSidewalks;
+            IReadOnlyList<Vector3> points = sidewalks ? StreetNetwork.SidewalkWaypoints : StreetNetwork.RoadEdgeWaypoints;
             Vector3 feet = transform.position - Vector3.up * GroundOffset();
+            bool onNetwork = !sidewalks || StreetNetwork.IsOnSidewalk(feet);
+            bool mayCross = sidewalks && allowRoadCrossing && Random.value < roadCrossingChance;
+            float searchRadius = Mathf.Min(streetSearchRadius, mayCross ? Mathf.Max(WanderRadius, maxCrossingDistance + 2f) : WanderRadius);
+            Vector3 forward = lastHeading;
+            forward.y = 0f;
+            forward = forward.sqrMagnitude > 0.001f ? forward.normalized : transform.forward;
+
+            candidateTargets.Clear();
+            candidateWeights.Clear();
             Vector3 nearest = feet;
             float nearestDistance = float.PositiveInfinity;
-            for (int i = 0; i < waypoints.Count; i++)
+            float totalWeight = 0f;
+            for (int i = 0; i < points.Count; i++)
             {
-                Vector3 delta = waypoints[i].point - feet;
+                Vector3 point = points[i];
+                Vector3 delta = point - feet;
                 delta.y = 0f;
                 float distance = delta.magnitude;
                 if (distance < nearestDistance)
                 {
                     nearestDistance = distance;
-                    nearest = waypoints[i].point;
+                    nearest = point;
                 }
-                if (distance > 0.5f && distance <= Mathf.Min(streetSearchRadius, 7f) &&
-                    Vector3.Distance(waypoints[i].point, previousTarget) > 0.75f &&
-                    IsRoadConnection(feet, waypoints[i].point) && !IsBlocked(delta.normalized, distance))
-                    candidates.Add(i);
+                if (!onNetwork || distance <= 0.5f || distance > searchRadius ||
+                    Vector3.Distance(point, previousTarget) <= 0.75f)
+                    continue;
+
+                float weight;
+                if (sidewalks)
+                {
+                    bool sidewalkOnly = StreetNetwork.IsWalkablePath(feet, point, false, 0f);
+                    if (sidewalkOnly && distance <= WanderRadius)
+                        weight = 1f + Mathf.Max(0f, Vector3.Dot(forward, delta / distance)) * 3f;
+                    else if (!sidewalkOnly && mayCross && StreetNetwork.IsWalkablePath(feet, point, true, maxCrossingDistance))
+                        weight = 4f;
+                    else
+                        continue;
+                }
+                else
+                {
+                    if (!StreetNetwork.IsRoadPath(feet, point))
+                        continue;
+                    weight = 1f;
+                }
+
+                candidateTargets.Add(point);
+                candidateWeights.Add(weight);
+                totalWeight += weight;
             }
 
             previousTarget = walkTarget;
-            if (candidates.Count == 0)
+            for (int attempt = 0; attempt < 4 && candidateTargets.Count > 0; attempt++)
             {
-                Vector3 delta = nearest - feet;
-                delta.y = 0f;
-                return nearestDistance <= streetSearchRadius && !IsBlocked(delta.normalized, delta.magnitude)
-                    ? nearest : feet;
-            }
-
-            return waypoints[candidates[Random.Range(0, candidates.Count)]].point;
-        }
-
-        private Vector3 FindStreetPickupPoint()
-        {
-            Vector3 nearest = transform.position;
-            float nearestDistance = streetSearchRadius * streetSearchRadius;
-            hasPickupPoint = false;
-            foreach (Collider road in roadColliders)
-            {
-                Vector3 point;
-                if (!TryRoadSidePoint(road, transform.position, pickupRadius + 0.05f, out point))
-                    continue;
-                float distance = (point - transform.position).sqrMagnitude;
-                if (distance < nearestDistance)
+                float roll = Random.value * totalWeight;
+                int index = candidateTargets.Count - 1;
+                for (int i = 0; i < candidateTargets.Count; i++)
                 {
-                    nearest = point;
-                    nearestDistance = distance;
-                    hasPickupPoint = true;
-                }
-            }
-            return nearest;
-        }
-
-        private bool TryRoadSidePoint(Collider road, Vector3 position, float inset, out Vector3 point)
-        {
-            BoxCollider box = road as BoxCollider;
-            if (box == null)
-                return TryRoadPoint(road, position, inset, out point);
-
-            Bounds rect = new Bounds(box.center, box.size);
-            Vector3 scale = box.transform.lossyScale;
-            Vector3 local = box.transform.InverseTransformPoint(position);
-            float insetX = inset / Mathf.Max(0.0001f, Mathf.Abs(scale.x));
-            float insetZ = inset / Mathf.Max(0.0001f, Mathf.Abs(scale.z));
-            if (rect.size.x < insetX * 2f || rect.size.z < insetZ * 2f)
-            {
-                point = position;
-                return false;
-            }
-
-            bool alongX = rect.size.x >= rect.size.z;
-            float along = alongX
-                ? Mathf.Clamp(local.x, rect.min.x + insetX, rect.max.x - insetX)
-                : Mathf.Clamp(local.z, rect.min.z + insetZ, rect.max.z - insetZ);
-            float sideMin = alongX ? rect.min.z + insetZ : rect.min.x + insetX;
-            float sideMax = alongX ? rect.max.z - insetZ : rect.max.x - insetX;
-            float currentSide = alongX ? local.z : local.x;
-            float side = Mathf.Abs(currentSide - sideMin) <= Mathf.Abs(currentSide - sideMax) ? sideMin : sideMax;
-
-            local.x = alongX ? along : side;
-            local.z = alongX ? side : along;
-            local.y = rect.max.y;
-            point = box.transform.TransformPoint(local);
-            point.y += 0.04f;
-            return true;
-        }
-
-        private bool TryRoadPoint(Collider road, Vector3 position, float inset, out Vector3 point)
-        {
-            BoxCollider box = road as BoxCollider;
-            Bounds rect = box != null ? new Bounds(box.center, box.size) : road.bounds;
-            Vector3 scale = box != null ? box.transform.lossyScale : Vector3.one;
-            Vector3 local = box != null ? box.transform.InverseTransformPoint(position) : position;
-            float insetX = inset / Mathf.Max(0.0001f, Mathf.Abs(scale.x));
-            float insetZ = inset / Mathf.Max(0.0001f, Mathf.Abs(scale.z));
-            point = position;
-            if (rect.size.x < insetX * 2f || rect.size.z < insetZ * 2f)
-                return false;
-            local.x = Mathf.Clamp(local.x, rect.min.x + insetX, rect.max.x - insetX);
-            local.z = Mathf.Clamp(local.z, rect.min.z + insetZ, rect.max.z - insetZ);
-            local.y = rect.max.y;
-            point = box != null ? box.transform.TransformPoint(local) : local;
-            if (box == null)
-            {
-                RaycastHit hit;
-                if (!road.Raycast(new Ray(point + Vector3.up, Vector3.down), out hit, 3f))
-                    return false;
-                point = hit.point;
-                for (int i = 0; i < 8; i++)
-                {
-                    float angle = i * Mathf.PI / 4f;
-                    Vector3 edge = point + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * inset;
-                    if (!road.Raycast(new Ray(edge + Vector3.up, Vector3.down), out hit, 3f))
-                        return false;
-                }
-            }
-            point.y += 0.04f;
-            return true;
-        }
-
-        private bool IsRoadConnection(Vector3 start, Vector3 end)
-        {
-            int steps = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(start, end) / 0.5f));
-            for (int i = 0; i <= steps; i++)
-            {
-                Vector3 sample = Vector3.Lerp(start, end, (float)i / steps);
-                bool covered = false;
-                foreach (Collider road in roadColliders)
-                {
-                    Vector3 point;
-                    if (!TryRoadPoint(road, sample, 0.35f, out point))
-                        continue;
-                    Vector3 difference = point - sample;
-                    difference.y = 0f;
-                    if (difference.sqrMagnitude < 0.04f)
+                    roll -= candidateWeights[i];
+                    if (roll <= 0f)
                     {
-                        covered = true;
+                        index = i;
                         break;
                     }
                 }
-                if (!covered)
-                    return false;
+
+                Vector3 chosen = candidateTargets[index];
+                Vector3 offset = chosen - feet;
+                offset.y = 0f;
+                if (!IsBlocked(offset.normalized, offset.magnitude))
+                    return chosen;
+                totalWeight -= candidateWeights[index];
+                candidateTargets.RemoveAt(index);
+                candidateWeights.RemoveAt(index);
             }
-            return true;
+
+            Vector3 toNearest = nearest - feet;
+            toNearest.y = 0f;
+            return nearestDistance <= streetSearchRadius && !IsBlocked(toNearest.normalized, toNearest.magnitude)
+                ? nearest : feet;
         }
 
         private Vector3 GroundPoint(Vector3 point)
         {
-            foreach (Collider road in roadColliders)
+            foreach (Collider road in StreetNetwork.Roads)
             {
-                Vector3 surface;
-                if (TryRoadPoint(road, point, 0f, out surface))
+                if (road == null || !StreetNetwork.TryRoadPoint(road, point, 0f, out Vector3 surface))
+                    continue;
+                Vector3 delta = surface - point;
+                delta.y = 0f;
+                if (delta.sqrMagnitude < 0.01f)
                 {
-                    Vector3 delta = surface - point;
-                    delta.y = 0f;
-                    if (delta.sqrMagnitude < 0.01f)
-                    {
-                        point.y = surface.y + GroundOffset();
-                        return point;
-                    }
+                    point.y = surface.y + GroundOffset();
+                    return point;
                 }
             }
-            RaycastHit[] hits = Physics.RaycastAll(point + Vector3.up * 3f, Vector3.down, 10f,
+
+            float offset = GroundOffset();
+            int count = Physics.RaycastNonAlloc(point + Vector3.up * 0.5f, Vector3.down, groundHits, offset + 3f,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            float highest = float.NegativeInfinity;
-            foreach (RaycastHit hit in hits)
+            float nearestDistance = float.PositiveInfinity;
+            float groundHeight = 0f;
+            for (int i = 0; i < count; i++)
             {
-                if (hit.collider.transform.IsChildOf(transform) || hit.collider.GetComponentInParent<TaxiController>() != null)
+                RaycastHit hit = groundHits[i];
+                if (hit.distance >= nearestDistance || hit.normal.y <= 0.5f ||
+                    hit.collider.transform.IsChildOf(transform) || StreetNetwork.IsDynamicActor(hit.collider))
                     continue;
-                if (hit.normal.y > 0.5f && hit.point.y > highest)
-                    highest = hit.point.y;
+                nearestDistance = hit.distance;
+                groundHeight = hit.point.y;
             }
-            if (!float.IsNegativeInfinity(highest))
-                point.y = highest + 0.04f + GroundOffset();
+            if (nearestDistance < float.PositiveInfinity)
+                point.y = groundHeight + 0.04f + offset;
             return point;
         }
 
@@ -477,13 +578,22 @@ namespace ClownTaxi.Runtime
             for (int level = 0; level < 2; level++)
             {
                 Vector3 origin = feet + Vector3.up * (radius + 0.1f + level * 0.7f);
-                RaycastHit[] hits = Physics.SphereCastAll(origin, radius, direction, distance,
+                int count = Physics.SphereCastNonAlloc(origin, radius, direction, blockHits, distance,
                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                foreach (RaycastHit hit in hits)
+                for (int i = 0; i < count; i++)
                 {
+                    RaycastHit hit = blockHits[i];
                     if (hit.collider == ownCollider || hit.collider.transform.IsChildOf(transform) ||
                         hit.collider.bounds.max.y <= feet.y + 0.1f || IsIgnoredCollider(hit.collider))
                         continue;
+                    MeshCollider mesh = hit.collider as MeshCollider;
+                    if (hit.distance <= 0f && (mesh == null || mesh.convex))
+                    {
+                        Vector3 toCollider = hit.collider.ClosestPoint(origin) - origin;
+                        toCollider.y = 0f;
+                        if (Vector3.Dot(toCollider, direction) <= 0f)
+                            continue;
+                    }
                     return true;
                 }
             }
@@ -492,14 +602,7 @@ namespace ClownTaxi.Runtime
 
         private bool IsIgnoredCollider(Collider collider)
         {
-            if (collider.GetComponentInParent<TaxiController>() != null)
-                return true;
-            foreach (Collider road in roadColliders)
-            {
-                if (collider == road)
-                    return true;
-            }
-            return false;
+            return collider.GetComponentInParent<TaxiController>() != null || StreetNetwork.IsStreetCollider(collider);
         }
 
         private void CreatePickupArea()
@@ -510,7 +613,10 @@ namespace ClownTaxi.Runtime
             pickupArea.transform.localScale = new Vector3(pickupRadius * 2f, 0.025f, pickupRadius * 2f);
             Collider areaCollider = pickupArea.GetComponent<Collider>();
             if (areaCollider != null)
+            {
+                areaCollider.enabled = false;
                 Destroy(areaCollider);
+            }
             Renderer renderer = pickupArea.GetComponent<Renderer>();
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null)
@@ -522,6 +628,7 @@ namespace ClownTaxi.Runtime
 
         private void OnDestroy()
         {
+            pickupRequests.Remove(this);
             if (pickupArea != null)
                 Destroy(pickupArea);
             if (pickupMaterial != null)
@@ -532,6 +639,11 @@ namespace ClownTaxi.Runtime
         {
             Gizmos.color = Color.green;
             Gizmos.DrawWireSphere(pickupPoint == Vector3.zero ? transform.position : pickupPoint, pickupRadius);
+            if (!headingToCurb && !wantsPickup)
+                return;
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(curbPoint, 0.35f);
+            Gizmos.DrawLine(transform.position, curbPoint);
         }
     }
 }

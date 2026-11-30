@@ -35,7 +35,7 @@ namespace ClownTaxi.Runtime
             if (target == null)
                 return;
 
-            BlockoutMarker[] markers = FindObjectsByType<BlockoutMarker>(FindObjectsSortMode.None);
+            BlockoutMarker[] markers = FindObjectsByType<BlockoutMarker>();
             foreach (BlockoutMarker marker in markers)
             {
                 if (marker.kind != kind)
@@ -47,7 +47,7 @@ namespace ClownTaxi.Runtime
 
         private void AddBuildingCollisions()
         {
-            GameObject[] sceneObjects = FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+            GameObject[] sceneObjects = FindObjectsByType<GameObject>();
             foreach (GameObject sceneObject in sceneObjects)
             {
                 if (!IsBuildingObject(sceneObject) || sceneObject.GetComponentInParent<PassengerNpc>() != null)

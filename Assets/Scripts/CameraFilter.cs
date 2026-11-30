@@ -1,10 +1,5 @@
 using UnityEngine;
 
-
-//Code from 'Unity - How to add a Material to a Camera' by Quickz
-// https://github.com/QuickzYT/camera-material-tutorial-source
-// https://youtu.be/HW8UePVtU5M
-
 [ExecuteInEditMode]
 [RequireComponent(typeof(Camera))]
 public class CameraFilter : MonoBehaviour
