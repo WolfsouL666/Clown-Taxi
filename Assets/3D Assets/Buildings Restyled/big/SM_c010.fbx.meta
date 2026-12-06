@@ -3,7 +3,32 @@ guid: cc762532f2557e14099d6a8e3fa31f3e
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Awning_A
+    second: {fileID: 2100000, guid: 863f2840e5923bf4e96791234d2127b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Awning_B
+    second: {fileID: 2100000, guid: c4fb510934058b14e96dd535dee1d49f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Valance_A
+    second: {fileID: 2100000, guid: c4fb510934058b14e96dd535dee1d49f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: palette
+    second: {fileID: 2100000, guid: db409bc547cf6a54889d0dea93917c54, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: palette_windows
+    second: {fileID: 2100000, guid: 507792cdc2d80d846947764eba0f73fb, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
