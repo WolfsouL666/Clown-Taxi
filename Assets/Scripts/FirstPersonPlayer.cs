@@ -42,16 +42,12 @@ namespace ClownTaxi.Runtime
         private bool configured;
         private System.Action pickupCutsceneFinished;
         private string pickupMessage;
+        private DialoguePresentation pickupTextStyle;
         private float lookBehindBlend;
         private float interiorYaw;
         private float interiorPitch;
         private NpcInteraction hoveredNpc;
         private NpcInteraction activeNpcInteraction;
-        private GUIStyle interactionPromptStyle;
-        private GUIStyle pickupMessageStyle;
-        private NpcInteraction promptNpc;
-        private string promptName;
-        private string promptText;
         private readonly RaycastHit[] targetHits = new RaycastHit[32];
 
 
@@ -117,7 +113,11 @@ namespace ClownTaxi.Runtime
                 if (pickupCutscene)
                     return;
                 if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+                {
+                    if (CarShop.Instance != null && CarShop.Instance.TryInteract(this))
+                        return;
                     TaxiController.Instance?.TryExit(this);
+                }
                 return;
             }
 
@@ -156,6 +156,8 @@ namespace ClownTaxi.Runtime
                     if (activeNpcInteraction != null && !activeNpcInteraction.IsInteracting)
                         activeNpcInteraction = null;
                 }
+                else if (CarShop.Instance != null && CarShop.Instance.TryInteract(this))
+                    SetHoveredNpc(null);
                 else if (hoveredNpc != null)
                 {
                     activeNpcInteraction = hoveredNpc;
@@ -398,7 +400,24 @@ namespace ClownTaxi.Runtime
 
             pickupCutscene = true;
             pickupCutsceneFinished = finished;
-            pickupMessage = $"Deliver me to {destinationName}";
+            NpcInteraction interaction = passenger.GetComponentInChildren<NpcInteraction>();
+            PassengerDialogue dialogue = passenger.GetComponentInChildren<PassengerDialogue>();
+            if (interaction != null && interaction.isActiveAndEnabled &&
+                (interaction.HasDeliveryDialogue || dialogue == null || !dialogue.isActiveAndEnabled))
+            {
+                pickupMessage = interaction.GetPickupRequest(destinationName);
+                pickupTextStyle = interaction.TextStyle;
+            }
+            else if (dialogue != null && dialogue.isActiveAndEnabled)
+            {
+                pickupMessage = dialogue.GetPickupRequest(destinationName);
+                pickupTextStyle = dialogue.TextStyle;
+            }
+            else
+            {
+                pickupMessage = DialoguePresentation.FormatPickupRequest("Deliver me to {destination}", destinationName, passenger.name);
+                pickupTextStyle = new DialoguePresentation();
+            }
             StartCoroutine(PickupCutscene(passenger.transform));
         }
 
@@ -432,55 +451,17 @@ namespace ClownTaxi.Runtime
             viewCamera.transform.localRotation = originalRotation;
             viewCamera.nearClipPlane = originalNearClipPlane;
             pickupCutscene = false;
+            pickupMessage = null;
+            pickupTextStyle = null;
             pickupCutsceneFinished?.Invoke();
             pickupCutsceneFinished = null;
         }
 
-        private void OnGUI()
-        {
-            if (!GameMenu.IsPlaying) return;
-            if (!driving && !pickupCutscene && activeNpcInteraction == null && hoveredNpc != null)
-            {
-                if (interactionPromptStyle == null)
-                {
-                    interactionPromptStyle = new GUIStyle(GUI.skin.label)
-                    {
-                        alignment = TextAnchor.MiddleCenter,
-                        fontSize = 18,
-                        fontStyle = FontStyle.Bold,
-                        richText = false,
-                        normal = { textColor = Color.white }
-                    };
-                }
-                float width = Mathf.Min(480f, Screen.width * 0.85f);
-                Rect panel = new Rect((Screen.width - width) * 0.5f, Screen.height * 0.7f, width, 40f);
-                Color previousColor = GUI.color;
-                GUI.color = new Color(0f, 0f, 0f, 0.8f);
-                GUI.DrawTexture(panel, Texture2D.whiteTexture);
-                GUI.color = previousColor;
-                if (promptNpc != hoveredNpc || promptName != hoveredNpc.DisplayName)
-                {
-                    promptNpc = hoveredNpc;
-                    promptName = hoveredNpc.DisplayName;
-                    promptText = $"[E] Talk to {promptName}";
-                }
-                GUI.Label(panel, promptText, interactionPromptStyle);
-            }
-            if (!pickupCutscene || string.IsNullOrEmpty(pickupMessage))
-                return;
-
-            if (pickupMessageStyle == null)
-            {
-                pickupMessageStyle = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    fontSize = 24,
-                    fontStyle = FontStyle.Bold,
-                    normal = { textColor = Color.white }
-                };
-            }
-            GUI.Label(new Rect(Screen.width * 0.5f - 240f, Screen.height * 0.22f, 480f, 42f), pickupMessage, pickupMessageStyle);
-        }
+        public string InteractionPrompt => isActiveAndEnabled && !driving && !pickupCutscene && activeNpcInteraction == null && hoveredNpc != null ?
+            $"Talk to {hoveredNpc.DisplayName}" : null;
+        public string PickupMessage => isActiveAndEnabled && pickupCutscene ? pickupMessage : null;
+        public DialoguePresentation PickupTextStyle => pickupTextStyle;
+        public NpcInteraction ActiveConversation => activeNpcInteraction;
 
         private void Move()
         {

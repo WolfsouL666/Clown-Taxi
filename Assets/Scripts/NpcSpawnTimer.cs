@@ -20,6 +20,7 @@ namespace ClownTaxi.Runtime
 
         private PassengerNpc spawnedNpc;
         private bool loggedInvalidTarget;
+        public bool IsAvailable { get; private set; }
 
         private void OnValidate()
         {
@@ -47,6 +48,12 @@ namespace ClownTaxi.Runtime
             UpdateAvailability();
         }
 
+        public void RefreshAvailability()
+        {
+            if (isActiveAndEnabled)
+                UpdateAvailability();
+        }
+
         private void Update()
         {
             if (!GameMenu.IsPlaying)
@@ -71,10 +78,20 @@ namespace ClownTaxi.Runtime
             }
 
             PassengerNpc npc = target != null ? target : spawnedNpc;
+            IsAvailable = available;
             if (npc != null)
             {
+                if (!npc.BindSpawnTimer(this))
+                    return;
                 if (npc.IsCollected)
                     return;
+                if (npc.IsAfterDelivery)
+                {
+                    bool active = available || npc.IsInsideBuilding;
+                    if (npc.gameObject.activeSelf != active)
+                        npc.gameObject.SetActive(active);
+                    return;
+                }
                 NpcInteraction interaction = npc.GetComponentInChildren<NpcInteraction>(true);
                 if (interaction != null && interaction.IsInteracting)
                     return;
@@ -99,6 +116,7 @@ namespace ClownTaxi.Runtime
             if (available && target == null && prefab != null && spawnPoint != null)
             {
                 spawnedNpc = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation, null);
+                spawnedNpc.BindSpawnTimer(this);
                 spawnedNpc.gameObject.SetActive(true);
             }
         }

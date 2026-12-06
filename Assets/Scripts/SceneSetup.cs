@@ -9,6 +9,7 @@ namespace ClownTaxi.Runtime
         [Header("==== REFERENCES ====")]
         [SerializeField] private Transform player;
         [SerializeField] private Transform taxi;
+        [SerializeField] private bool useTaxiSpawn;
 
         private void Awake()
         {
@@ -26,7 +27,8 @@ namespace ClownTaxi.Runtime
             }
 
             MoveToSpawn(player, BlockoutMarkerKind.PlayerSpawn);
-            MoveToSpawn(taxi, BlockoutMarkerKind.TaxiSpawn);
+            if (useTaxiSpawn)
+                MoveToSpawn(taxi, BlockoutMarkerKind.TaxiSpawn);
             AddBuildingCollisions();
         }
 

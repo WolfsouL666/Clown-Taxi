@@ -9,6 +9,7 @@ namespace ClownTaxi.Runtime
     {
         [Header("==== MISSION ====")]
         [SerializeField] private float dropOffDistance = 2.2f;
+        [SerializeField, Min(0)] private int safeDeliveryScoreBonus = 5;
 
         [Header("==== MARKER ====")]
         [SerializeField] private Color markerColor = new Color(0.1f, 1f, 0.2f, 0.8f);
@@ -18,12 +19,18 @@ namespace ClownTaxi.Runtime
         private bool passengerOnBoard;
         private bool configured;
         private Transform currentDestination;
+        private BlockoutMarker currentDestinationMarker;
+        private Transform currentDestinationBuilding;
         private GameObject destinationObject;
         private Material markerMaterial;
         private readonly List<BlockoutMarker> dropOffs = new List<BlockoutMarker>();
 
-        private GUIStyle compassStyle;
-        private GUIStyle distanceStyle;
+        private float rideElapsed;
+        private float expectedRideTime;
+        private float collisionPenalty;
+        private int rideCollisions;
+        private string deliverySummary;
+        private float deliverySummaryUntil;
 
         public static DeliveryManager Instance { get; private set; }
         public string CurrentDestinationName => currentDestination == null ? "the destination" : currentDestination.name;
@@ -58,8 +65,30 @@ namespace ClownTaxi.Runtime
             if (!SelectDestination())
                 return false;
             passengerOnBoard = true;
+            TaxiController taxi = TaxiController.Instance;
+            Vector3 offset = currentDestination.position - (taxi == null ? npc.transform.position : taxi.transform.position);
+            expectedRideTime = Mathf.Max(20f, (Mathf.Abs(offset.x) + Mathf.Abs(offset.z)) /
+                Mathf.Max(1f, (taxi == null ? 20f : taxi.CruiseSpeed) * 0.55f) + 12f);
+            rideElapsed = 0f;
+            collisionPenalty = 0f;
+            rideCollisions = 0;
             SetMarker(currentDestination);
             return true;
+        }
+
+        private void Update()
+        {
+            if (GameMenu.IsPlaying && passengerOnBoard && !DayNightSystem.IsResting &&
+                TaxiController.Instance != null && !TaxiController.Instance.CutsceneActive)
+                rideElapsed += Time.deltaTime;
+        }
+
+        public void RecordCollision(float severity, float protection)
+        {
+            if (!passengerOnBoard)
+                return;
+            rideCollisions++;
+            collisionPenalty += Mathf.Lerp(0.15f, 0.4f, Mathf.Clamp01(severity)) * Mathf.Clamp01(protection);
         }
 
         public void TryCompleteAtTaxi(Vector3 taxiPosition)
@@ -79,10 +108,25 @@ namespace ClownTaxi.Runtime
             if (destinationObject != null)
                 Destroy(destinationObject);
             SetMarker(null);
-            taxi.CompletePassengerRide(exitPosition);
+            BuildingArrival arrival = currentDestinationMarker == null ? null : currentDestinationMarker.GetComponent<BuildingArrival>();
+            taxi.CompletePassengerRide(exitPosition, currentDestinationBuilding, arrival == null ? null : arrival.Entrance);
+            currentDestinationMarker = null;
+            currentDestinationBuilding = null;
+            destinationObject = null;
             FavorManager favorManager = FavorManager.EnsureInstance();
-            BalanceAccount.EnsureInstance().AwardDeliveryPayment(favorManager.CurrentFavor);
-            favorManager.AwardDeliveryFavor();
+            float timeRatio = rideElapsed / Mathf.Max(1f, expectedRideTime);
+            float timeQuality = timeRatio <= 1f ? Mathf.Lerp(1.3f, 1f, Mathf.Clamp01(timeRatio)) :
+                Mathf.Lerp(1f, 0.35f, Mathf.Clamp01((timeRatio - 1f) / 1.5f));
+            CarShop shop = CarShop.Instance;
+            float quality = Mathf.Clamp(timeQuality + (shop == null ? 0f : shop.RideQualityBonus) - collisionPenalty, 0f, 1.5f);
+            BalanceAccount account = BalanceAccount.EnsureInstance();
+            account.AwardDeliveryPayment(favorManager.CurrentFavor, quality);
+            int favorAward = favorManager.AwardDeliveryFavor(quality, shop == null ? 0 : shop.ComfortBonus);
+            int scoreAward = rideCollisions == 0 ? taxi.AwardSafeDeliveryScore(safeDeliveryScoreBonus) : 0;
+            string pace = timeRatio < 0.8f ? "Fast" : timeRatio <= 1.25f ? "On time" : "Slow";
+            deliverySummary = $"{pace} delivery | {rideCollisions} crashes | +${account.LastDeliveryPayment:0.00} | +{favorAward} favor" +
+                (scoreAward > 0 ? $" | +{scoreAward} driving" : "");
+            deliverySummaryUntil = Time.time + 6f;
         }
 
         public void CancelRide(TaxiController taxi)
@@ -96,51 +140,31 @@ namespace ClownTaxi.Runtime
             destinationObject = null;
             SetMarker(null);
             taxi.CancelPassengerRide();
+            currentDestinationMarker = null;
+            currentDestinationBuilding = null;
         }
 
-        private void OnGUI()
+        public bool HudVisible => isActiveAndEnabled && !DayNightSystem.IsResting && passengerOnBoard && currentDestination != null &&
+            TaxiController.Instance != null && TaxiController.Instance.IsOccupied && !TaxiController.Instance.CutsceneActive;
+        public string DeliveryNotice => isActiveAndEnabled && !DayNightSystem.IsResting && Time.time < deliverySummaryUntil ? deliverySummary : null;
+        public Vector3 DestinationOffset
         {
-            if (!GameMenu.IsPlaying || DayNightSystem.IsResting) return;
-            if (!passengerOnBoard || currentDestination == null)
-                return;
-
-            TaxiController taxi = FindAnyObjectByType<TaxiController>();
-            if (taxi == null || !taxi.IsOccupied || taxi.CutsceneActive)
-                return;
-
-            Vector3 offset = currentDestination.position - taxi.transform.position;
-            offset.y = 0f;
-            if (offset.sqrMagnitude < 0.01f)
-                return;
-
-            float angle = Vector3.SignedAngle(taxi.transform.forward, offset.normalized, Vector3.up);
-            float size = Mathf.Clamp(Screen.width * 0.08f, 56f, 96f);
-            Rect arrowRect = new Rect(Screen.width * 0.5f - size * 0.5f, 28f, size, size);
-            Rect labelRect = new Rect(Screen.width * 0.5f - 110f, 28f + size, 220f, 28f);
-
-            if (compassStyle == null)
+            get
             {
-                compassStyle = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    fontSize = Mathf.RoundToInt(size * 0.55f),
-                    fontStyle = FontStyle.Bold,
-                    normal = { textColor = markerColor }
-                };
-                distanceStyle = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    fontSize = 16,
-                    fontStyle = FontStyle.Bold,
-                    normal = { textColor = Color.white }
-                };
+                Vector3 offset = currentDestination != null && TaxiController.Instance != null ?
+                    currentDestination.position - TaxiController.Instance.transform.position : Vector3.zero;
+                offset.y = 0f;
+                return offset;
             }
-
-            GUIUtility.RotateAroundPivot(angle, arrowRect.center);
-            GUI.Label(arrowRect, "▲", compassStyle);
-            GUIUtility.RotateAroundPivot(-angle, arrowRect.center);
-            GUI.Label(labelRect, $"DELIVER  {offset.magnitude:0}m", distanceStyle);
         }
+        public float DestinationDistance => DestinationOffset.magnitude;
+        public bool HasArrived => DestinationDistance <= dropOffDistance;
+        public float CompassAngle => DestinationDistance > 0.01f && TaxiController.Instance != null ?
+            Vector3.SignedAngle(TaxiController.Instance.transform.forward, DestinationOffset, Vector3.up) : 0f;
+        public float RideElapsed => rideElapsed;
+        public float ExpectedRideTime => expectedRideTime;
+        public int RideCollisions => rideCollisions;
+        public float RideProgress => rideElapsed / Mathf.Max(1f, expectedRideTime);
 
         private void SetMarker(Transform target)
         {
@@ -170,7 +194,7 @@ namespace ClownTaxi.Runtime
             }
 
             Renderer renderer = markerObject.GetComponent<Renderer>();
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (shader == null)
                 shader = Shader.Find("Standard");
             Material material = new Material(shader);
@@ -273,7 +297,9 @@ namespace ClownTaxi.Runtime
 
         private Transform CreateStreetDestination(BlockoutMarker destinationMarker)
         {
-            Transform building = FindNearestBuilding(destinationMarker.transform.position);
+            BuildingArrival arrival = destinationMarker.GetComponent<BuildingArrival>();
+            Transform building = arrival != null && arrival.Building != null ? arrival.Building :
+                FindNearestBuilding(destinationMarker.transform.position);
             Vector3 targetPosition = building == null ? destinationMarker.transform.position : building.position;
             Collider nearestRoad = null;
             float nearestDistance = float.MaxValue;
@@ -336,6 +362,8 @@ namespace ClownTaxi.Runtime
                 Destroy(destinationObject);
             destinationObject = new GameObject(string.IsNullOrWhiteSpace(destinationMarker.locationName) ? destinationMarker.name : destinationMarker.locationName);
             destinationObject.transform.position = streetPosition;
+            currentDestinationMarker = destinationMarker;
+            currentDestinationBuilding = building != null ? building : destinationMarker.transform;
             return destinationObject.transform;
         }
 

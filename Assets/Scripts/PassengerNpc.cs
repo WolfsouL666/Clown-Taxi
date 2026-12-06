@@ -14,9 +14,18 @@ namespace ClownTaxi.Runtime
         [SerializeField] private float requestDelayMin = 8f;
         [SerializeField] private float requestDelayMax = 22f;
         [SerializeField] private float requestDuration = 35f;
-        [SerializeField] [Range(0f, 1f)] private float requestChance = 0.35f;
         [Tooltip("How many NPCs in the whole city may be calling a cab at the same time.")]
         [SerializeField, Min(0)] private int maxNpcsCallingCab = 2;
+
+        [Header("Cab Calling")]
+        [Tooltip("Chance per request interval. 100% attempts immediately on activation or when changed during play. The caller limit and reachable curb still apply.")]
+        [SerializeField, Range(0f, 1f)] private float requestChance = 0.35f;
+
+        [Header("After Delivery")]
+        [SerializeField, Range(0f, 1f)] private float returnChance = 0.25f;
+        [SerializeField, Min(0f)] private float returnDelayMinSeconds = 30f;
+        [SerializeField, Min(0f)] private float returnDelayMaxSeconds = 90f;
+        [SerializeField, Min(1f)] private float returnWaitingDurationSeconds = 35f;
 
         [Header("==== SIDEWALK ====")]
         [Tooltip("Walk along the Sidewalk objects instead of the road edges. Falls back to road edges when the scene has no sidewalks.")]
@@ -46,11 +55,16 @@ namespace ClownTaxi.Runtime
         private Animator anim; //Eilaf added
         private Vector3 pickupPoint;
         private Vector3 curbPoint;
+        private readonly List<Vector3> curbRoute = new List<Vector3>();
         private GameObject pickupArea;
         private Material pickupMaterial;
         private Vector3 walkTarget;
         private Vector3 lastHeading;
         private float nextRequestTime;
+        private bool pendingRequest;
+        private float pendingRequestUntil;
+        private float nextCurbRetryTime;
+        private float lastRequestChance = -1f;
         private float requestEndTime;
         private float curbDeadline;
         private float pauseUntil;
@@ -62,6 +76,41 @@ namespace ClownTaxi.Runtime
         private Vector3 originalWorldScale = Vector3.one;
         private bool configured;
         private Vector3 previousTarget;
+        private enum ArrivalState { None, WalkingIn, Hidden, Waiting }
+        private ArrivalState arrivalState;
+        private Transform arrivalBuilding;
+        private Vector3 arrivalPoint;
+        private Vector3 homePosition;
+        private Quaternion homeRotation;
+        private Transform homeParent;
+        private DayNightSystem dayClock;
+        private int arrivalDay;
+        private float returnDelayRemaining;
+        private float routeRetryTime;
+        private bool mayReturn;
+        private Renderer[] hiddenRenderers;
+        private bool[] rendererStates;
+        private Collider[] hiddenColliders;
+        private bool[] colliderStates;
+        private NpcInteraction[] hiddenInteractions;
+        private bool[] interactionStates;
+        private readonly List<Vector3> arrivalRoute = new List<Vector3>();
+        private NpcSpawnTimer spawnTimer;
+        private bool boardingColliderEnabled;
+        private float bodyRadius = 0.35f;
+        private float hiddenGroundOffset;
+
+        public bool IsAfterDelivery => arrivalState != ArrivalState.None;
+        public bool IsInsideBuilding => arrivalState == ArrivalState.Hidden;
+
+        public bool BindSpawnTimer(NpcSpawnTimer timer)
+        {
+            if (spawnTimer != null && spawnTimer != timer)
+                return false;
+            spawnTimer = timer;
+            Configure();
+            return true;
+        }
 
         private enum MoveResult
         {
@@ -71,12 +120,12 @@ namespace ClownTaxi.Runtime
         }
 
         public bool IsCollected => collected;
-        public bool WantsPickup => wantsPickup;
+        public bool WantsPickup => wantsPickup || headingToCurb;
         public bool IsHeadingToCurb => headingToCurb;
 
         public bool IsTaxiInPickupArea(TaxiController taxi)
         {
-            if (!isActiveAndEnabled || collected || !wantsPickup || taxi == null)
+            if (!isActiveAndEnabled || collected || !WantsPickup || taxi == null)
                 return false;
             if (taxi.IsNearPickupPoint(pickupPoint, pickupRadius))
                 return true;
@@ -96,6 +145,9 @@ namespace ClownTaxi.Runtime
         {
             anim = GetComponent<Animator>(); //Eilaf
             originalWorldScale = transform.lossyScale;
+            homePosition = transform.position;
+            homeRotation = transform.rotation;
+            homeParent = transform.parent;
         }
 
         public void Configure()
@@ -103,6 +155,10 @@ namespace ClownTaxi.Runtime
             if (configured)
                 return;
             ownCollider = GetComponent<Collider>();
+            homePosition = transform.position;
+            homeRotation = transform.rotation;
+            homeParent = transform.parent;
+            RefreshBodyRadius();
             originalWorldScale = transform.lossyScale;
             StreetNetwork.EnsureBuilt();
             pickupPoint = transform.position;
@@ -113,10 +169,13 @@ namespace ClownTaxi.Runtime
             pauseUntil = Time.time + Random.Range(0.5f, 2.5f);
             nextRequestTime = Time.time + Random.Range(requestDelayMin, requestDelayMax);
             configured = true;
+            ConnectDayClock();
         }
 
         public void Collect()
         {
+            if (IsInsideBuilding)
+                return;
             collected = true;
             ReleasePickupRequest();
             if (ownCollider != null)
@@ -126,6 +185,9 @@ namespace ClownTaxi.Runtime
 
         public void BoardTaxi(Transform passengerSeat)
         {
+            if (IsInsideBuilding)
+                return;
+            ClearArrival();
             SetInteracting(false);
             collected = true;
             ReleasePickupRequest();
@@ -135,7 +197,10 @@ namespace ClownTaxi.Runtime
                 anim.SetBool("Cab", false); //Eilaf
             }
             if (ownCollider != null)
+            {
+                boardingColliderEnabled = ownCollider.enabled;
                 ownCollider.enabled = false;
+            }
             transform.SetParent(passengerSeat, false);
             transform.localPosition = Vector3.up * seatedHeightOffset;
             transform.localRotation = Quaternion.identity;
@@ -143,6 +208,7 @@ namespace ClownTaxi.Runtime
 
         public void Disembark(Vector3 streetPosition)
         {
+            ClearArrival();
             collected = false;
             ReleasePickupRequest();
             if (anim != null)
@@ -156,7 +222,7 @@ namespace ClownTaxi.Runtime
             transform.localScale = originalWorldScale;
             transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
             if (ownCollider != null)
-                ownCollider.enabled = true;
+                ownCollider.enabled = boardingColliderEnabled;
             transform.position = GroundPoint(streetPosition);
             lastHeading = transform.forward;
             previousTarget = transform.position;
@@ -171,15 +237,325 @@ namespace ClownTaxi.Runtime
             Configure();
         }
 
+        private void ConnectDayClock()
+        {
+            if (dayClock == DayNightSystem.Instance)
+                return;
+            if (dayClock != null)
+                dayClock.OnDayStarted -= ResetArrivalForDay;
+            dayClock = DayNightSystem.Instance;
+            if (dayClock != null)
+            {
+                dayClock.OnDayStarted += ResetArrivalForDay;
+                ResetArrivalForDay(dayClock.DayNumber);
+            }
+        }
+
+        private void OnEnable()
+        {
+            lastRequestChance = -1f;
+            if (configured && !IsInsideBuilding)
+                RefreshBodyRadius();
+            ConnectDayClock();
+            if (dayClock != null)
+                ResetArrivalForDay(dayClock.DayNumber);
+        }
+
+        private void RefreshBodyRadius()
+        {
+            if (ownCollider == null || IsInsideBuilding)
+                return;
+            Vector3 extents;
+            if (ownCollider is BoxCollider box)
+            {
+                Vector3 x = box.transform.TransformVector(Vector3.right * box.size.x * 0.5f);
+                Vector3 y = box.transform.TransformVector(Vector3.up * box.size.y * 0.5f);
+                Vector3 z = box.transform.TransformVector(Vector3.forward * box.size.z * 0.5f);
+                extents = new Vector3(Mathf.Abs(x.x) + Mathf.Abs(y.x) + Mathf.Abs(z.x),
+                    Mathf.Abs(x.y) + Mathf.Abs(y.y) + Mathf.Abs(z.y), Mathf.Abs(x.z) + Mathf.Abs(y.z) + Mathf.Abs(z.z));
+            }
+            else if (ownCollider is CapsuleCollider capsule)
+            {
+                Vector3 scale = capsule.transform.lossyScale;
+                float axisScale = Mathf.Abs(scale[capsule.direction]);
+                float radiusScale = Mathf.Max(Mathf.Abs(scale[(capsule.direction + 1) % 3]),
+                    Mathf.Abs(scale[(capsule.direction + 2) % 3]));
+                float radius = capsule.radius * radiusScale;
+                Vector3 axis = capsule.direction == 0 ? Vector3.right : capsule.direction == 1 ? Vector3.up : Vector3.forward;
+                Vector3 segment = capsule.transform.TransformDirection(axis) * Mathf.Max(0f, capsule.height * axisScale * 0.5f - radius);
+                extents = new Vector3(Mathf.Abs(segment.x) + radius, Mathf.Abs(segment.y) + radius, Mathf.Abs(segment.z) + radius);
+            }
+            else
+            {
+                if (!ownCollider.enabled || !ownCollider.gameObject.activeInHierarchy)
+                    return;
+                extents = ownCollider.bounds.extents;
+            }
+            if (extents.x > 0f && extents.z > 0f)
+                bodyRadius = Mathf.Max(0.2f, Mathf.Min(extents.x, extents.z) * 0.9f);
+        }
+
+        private void ResetArrivalForDay(int day)
+        {
+            if (!IsAfterDelivery || day == arrivalDay)
+                return;
+            ClearArrival();
+            transform.SetParent(homeParent, true);
+            transform.SetPositionAndRotation(homePosition, homeRotation);
+            lastHeading = transform.forward;
+            ChooseWalkTarget(Time.time);
+            nextRequestTime = Time.time + Random.Range(requestDelayMin, requestDelayMax);
+            if (spawnTimer == null)
+                gameObject.SetActive(true);
+            else
+                spawnTimer.RefreshAvailability();
+        }
+
+        public void BeginBuildingArrival(Transform building, Transform entrance = null)
+        {
+            if (building == null || collected)
+                return;
+            Configure();
+            ClearArrival();
+            SetInteracting(false);
+            SetPlayerAttention(null, false);
+            arrivalBuilding = building;
+            arrivalPoint = GroundPoint(BuildingArrival.FindEntrance(building,
+                entrance != null ? entrance.position : transform.position, bodyRadius + 0.45f, entrance != null));
+            arrivalState = ArrivalState.WalkingIn;
+            arrivalDay = dayClock == null ? 1 : dayClock.DayNumber;
+            mayReturn = Random.value < returnChance;
+            float min = Mathf.Max(0f, returnDelayMinSeconds);
+            returnDelayRemaining = Random.Range(min, Mathf.Max(min, returnDelayMaxSeconds));
+            routeRetryTime = 0f;
+        }
+
+        private void ClearArrival()
+        {
+            ReleasePickupRequest();
+            RestoreHiddenParts();
+            arrivalState = ArrivalState.None;
+            arrivalBuilding = null;
+            arrivalRoute.Clear();
+        }
+
+        private void RestoreHiddenParts()
+        {
+            if (hiddenRenderers == null)
+                return;
+            for (int i = 0; i < hiddenRenderers.Length; i++)
+                if (hiddenRenderers[i] != null)
+                    hiddenRenderers[i].enabled = rendererStates[i];
+            for (int i = 0; i < hiddenColliders.Length; i++)
+                if (hiddenColliders[i] != null)
+                    hiddenColliders[i].enabled = colliderStates[i];
+            for (int i = 0; i < hiddenInteractions.Length; i++)
+                if (hiddenInteractions[i] != null)
+                    hiddenInteractions[i].enabled = interactionStates[i];
+            hiddenRenderers = null;
+            hiddenColliders = null;
+            hiddenInteractions = null;
+        }
+
+        private void EnterBuilding()
+        {
+            ReleasePickupRequest();
+            SetInteracting(false);
+            SetPlayerAttention(null, false);
+            hiddenRenderers = GetComponentsInChildren<Renderer>(true);
+            hiddenGroundOffset = GroundOffset();
+            hiddenColliders = GetComponentsInChildren<Collider>(true);
+            hiddenInteractions = GetComponentsInChildren<NpcInteraction>(true);
+            rendererStates = new bool[hiddenRenderers.Length];
+            colliderStates = new bool[hiddenColliders.Length];
+            interactionStates = new bool[hiddenInteractions.Length];
+            for (int i = 0; i < hiddenRenderers.Length; i++)
+            {
+                rendererStates[i] = hiddenRenderers[i].enabled;
+                hiddenRenderers[i].enabled = false;
+            }
+            for (int i = 0; i < hiddenColliders.Length; i++)
+            {
+                colliderStates[i] = hiddenColliders[i].enabled;
+                hiddenColliders[i].enabled = false;
+            }
+            for (int i = 0; i < hiddenInteractions.Length; i++)
+            {
+                interactionStates[i] = hiddenInteractions[i].enabled;
+                hiddenInteractions[i].enabled = false;
+            }
+            arrivalState = ArrivalState.Hidden;
+            arrivalRoute.Clear();
+        }
+
+        private void UpdateBuildingArrival()
+        {
+            float now = Time.time;
+            if (arrivalState == ArrivalState.Hidden)
+            {
+                if (!mayReturn)
+                    return;
+                returnDelayRemaining -= Time.deltaTime;
+                if (returnDelayRemaining > 0f || now < routeRetryTime)
+                    return;
+                routeRetryTime = now + 5f;
+                if ((spawnTimer != null && !spawnTimer.IsAvailable) || CountActiveRequests() >= maxNpcsCallingCab)
+                    return;
+                Vector3 feet = transform.position - Vector3.up * GroundOffset();
+                Collider[] overlaps = Physics.OverlapCapsule(feet + Vector3.up * (bodyRadius + 0.1f),
+                    feet + Vector3.up * 1.6f, bodyRadius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                foreach (Collider hit in overlaps)
+                    if (!hit.transform.IsChildOf(transform) && !StreetNetwork.IsStreetCollider(hit) && hit.bounds.max.y > feet.y + 0.1f)
+                        return;
+                if (!StreetNetwork.TryFindStreetPickupPoint(feet, Mathf.Min(streetSearchRadius, 8f),
+                    pickupRadius + 0.05f, out Vector3 point))
+                    return;
+                foreach (PassengerNpc other in pickupRequests)
+                    if (other != null && (other.pickupPoint - point).sqrMagnitude < pickupRadius * pickupRadius * 4f)
+                        return;
+                RestoreHiddenParts();
+                arrivalState = ArrivalState.Waiting;
+                pickupPoint = point;
+                BeginWaitingForCab(now);
+                requestEndTime = now + Mathf.Max(1f, returnWaitingDurationSeconds);
+                mayReturn = false;
+                return;
+            }
+            if (arrivalState == ArrivalState.Waiting)
+            {
+                if (!wantsPickup || now >= requestEndTime)
+                {
+                    ReleasePickupRequest();
+                    arrivalState = ArrivalState.WalkingIn;
+                    routeRetryTime = 0f;
+                }
+                else
+                    FaceTowards(pickupPoint);
+                return;
+            }
+            if (IsPausedByPlayer)
+                return;
+            if (arrivalBuilding == null)
+                return;
+            Vector3 remaining = arrivalPoint - transform.position;
+            remaining.y = 0f;
+            if (remaining.magnitude < 0.35f && Mathf.Abs(arrivalPoint.y - transform.position.y) < 0.6f)
+            {
+                EnterBuilding();
+                return;
+            }
+            if (arrivalRoute.Count == 0)
+            {
+                if (now < routeRetryTime)
+                    return;
+                routeRetryTime = now + 5f;
+                BuildArrivalRoute();
+                if (arrivalRoute.Count == 0)
+                    return;
+            }
+            MoveResult result = StepTowards(arrivalRoute[0], now);
+            if (result == MoveResult.Arrived)
+                arrivalRoute.RemoveAt(0);
+            else if (result == MoveResult.Blocked)
+                arrivalRoute.Clear();
+        }
+
+        private void BuildArrivalRoute()
+        {
+            Vector3 start = transform.position;
+            var points = new List<Vector3> { start };
+            var parents = new List<int> { -1 };
+            var costs = new List<float> { 0f };
+            var open = new List<int> { 0 };
+            var visited = new HashSet<Vector2Int> { Vector2Int.zero };
+            int reached = -1;
+            for (int attempt = 0; attempt < 512 && open.Count > 0; attempt++)
+            {
+                int best = 0;
+                for (int i = 1; i < open.Count; i++)
+                    if (costs[open[i]] + Vector3.Distance(points[open[i]], arrivalPoint) <
+                        costs[open[best]] + Vector3.Distance(points[open[best]], arrivalPoint))
+                        best = i;
+                int index = open[best];
+                open.RemoveAt(best);
+                Vector3 point = points[index];
+                Vector3 delta = arrivalPoint - point;
+                delta.y = 0f;
+                if (IsSafeArrivalSegment(point, arrivalPoint))
+                {
+                    reached = index;
+                    break;
+                }
+                for (int x = -1; x <= 1; x++)
+                    for (int z = -1; z <= 1; z++)
+                    {
+                        if (x == 0 && z == 0)
+                            continue;
+                        Vector3 next = point + new Vector3(x * 2f, 0f, z * 2f);
+                        Vector2Int key = new Vector2Int(Mathf.RoundToInt((next.x - start.x) / 2f), Mathf.RoundToInt((next.z - start.z) / 2f));
+                        if (visited.Contains(key) || Vector3.Distance(next, start) > Mathf.Max(streetSearchRadius, Vector3.Distance(start, arrivalPoint) + 8f))
+                            continue;
+                        next = GroundPoint(next);
+                        Vector3 step = next - point;
+                        step.y = 0f;
+                        if (!IsSafeArrivalSegment(point, next))
+                            continue;
+                        visited.Add(key);
+                        points.Add(next);
+                        parents.Add(index);
+                        costs.Add(costs[index] + step.magnitude);
+                        open.Add(points.Count - 1);
+                    }
+            }
+            if (reached < 0)
+                return;
+            arrivalRoute.Add(arrivalPoint);
+            while (reached > 0)
+            {
+                arrivalRoute.Add(points[reached]);
+                reached = parents[reached];
+            }
+            arrivalRoute.Reverse();
+            blockedSince = 0f;
+        }
+
+        private bool IsSafeArrivalSegment(Vector3 from, Vector3 to)
+        {
+            Vector3 delta = to - from;
+            delta.y = 0f;
+            if (IsBlockedFrom(from, delta.normalized, delta.magnitude))
+                return false;
+            Vector3 previous = from;
+            int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / 0.5f));
+            for (int i = 1; i <= steps; i++)
+            {
+                Vector3 ground = GroundPoint(Vector3.Lerp(from, to, i / (float)steps));
+                if (Mathf.Abs(ground.y - previous.y) > 0.5f)
+                    return false;
+                previous = ground;
+            }
+            return Mathf.Abs(previous.y - to.y) <= 0.5f;
+        }
+
         private void Update()
         {
+            ConnectDayClock();
             if (!GameMenu.IsPlaying) return;
             if (collected)
                 return;
 
+            if (IsAfterDelivery)
+            {
+                if (!DayNightSystem.IsResting)
+                    UpdateBuildingArrival();
+                if (arrivalState == ArrivalState.Waiting && IsTaxiInPickupArea(TaxiController.Instance))
+                    TaxiController.Instance.TryPickUpNpc(this);
+                return;
+            }
+
             UpdateLife();
 
-            if (!wantsPickup)
+            if (!WantsPickup)
                 return;
 
             TaxiController taxi = TaxiController.Instance;
@@ -189,6 +565,8 @@ namespace ClownTaxi.Runtime
 
         public void SetInteracting(bool interacting, Transform lookTarget = null)
         {
+            if (IsInsideBuilding && interacting)
+                return;
             bool wasPaused = IsPausedByPlayer;
             isInteracting = interacting;
             interactionLookTarget = interacting ? lookTarget : null;
@@ -197,6 +575,8 @@ namespace ClownTaxi.Runtime
 
         public void SetPlayerAttention(Transform lookTarget, bool attention)
         {
+            if (IsInsideBuilding && attention)
+                return;
             bool wasPaused = IsPausedByPlayer;
             hasPlayerAttention = attention;
             attentionLookTarget = attention ? lookTarget : null;
@@ -215,7 +595,6 @@ namespace ClownTaxi.Runtime
                 float pausedTime = Time.time - interactionStartTime;
                 curbDeadline += pausedTime;
                 targetTimeout += pausedTime;
-                nextRequestTime += pausedTime;
             }
         }
 
@@ -230,9 +609,44 @@ namespace ClownTaxi.Runtime
         private void UpdateLife()
         {
             float now = Time.time;
+            if (lastRequestChance != requestChance)
+            {
+                lastRequestChance = requestChance;
+                if (requestChance >= 1f)
+                {
+                    nextRequestTime = now;
+                    nextCurbRetryTime = now;
+                }
+                else if (requestChance <= 0f)
+                    ReleasePickupRequest();
+            }
             if (wantsPickup && now >= requestEndTime)
             {
                 CancelPickupRequest(now);
+                return;
+            }
+            if (pendingRequest && ((requestChance < 1f && now >= pendingRequestUntil) || requestChance <= 0f))
+                pendingRequest = false;
+            if (!isInteracting && !wantsPickup && !headingToCurb && !pendingRequest && now >= nextRequestTime)
+            {
+                float delay = Random.Range(Mathf.Max(0.1f, requestDelayMin), Mathf.Max(0.1f, requestDelayMin, requestDelayMax));
+                nextRequestTime = now + delay;
+                pendingRequest = requestChance > 0f && (requestChance >= 1f || Random.value < requestChance);
+                pendingRequestUntil = now + Mathf.Max(delay, requestDuration);
+                nextCurbRetryTime = now;
+            }
+            if (pendingRequest && !isInteracting && !wantsPickup && !headingToCurb && now >= nextCurbRetryTime)
+            {
+                nextCurbRetryTime = now + 1f;
+                if (CountActiveRequests() < maxNpcsCallingCab && TryStartPickupRequest(now))
+                {
+                    pendingRequest = false;
+                    return;
+                }
+            }
+            if (headingToCurb && !IsPausedByPlayer)
+            {
+                UpdateCurbApproach(now);
                 return;
             }
             if (IsPausedByPlayer)
@@ -249,19 +663,6 @@ namespace ClownTaxi.Runtime
             {
                 FaceTowards(pickupPoint);
                 return;
-            }
-
-            if (headingToCurb)
-            {
-                UpdateCurbApproach(now);
-                return;
-            }
-
-            if (now >= nextRequestTime)
-            {
-                nextRequestTime = now + Random.Range(requestDelayMin, requestDelayMax);
-                if (CountActiveRequests() < maxNpcsCallingCab && Random.value <= requestChance && TryStartPickupRequest(now))
-                    return;
             }
 
             if (now < pauseUntil)
@@ -311,16 +712,34 @@ namespace ClownTaxi.Runtime
                     if (other != null && other != this)
                         reservedPickups.Add(other.pickupPoint);
                 }
-                if (!StreetNetwork.TryFindCurb(transform.position, streetSearchRadius, curbStandOffset, pickupRadius + 0.05f,
+                Vector3 feet = transform.position - Vector3.up * GroundOffset();
+                if (!StreetNetwork.TryFindCurb(feet, streetSearchRadius, curbStandOffset, pickupRadius + 0.05f,
                     allowRoadCrossing, maxCrossingDistance, reservedPickups, pickupRadius * 2f, out Vector3 curb, out Vector3 pickup))
+                    return false;
+                if (!StreetNetwork.TryFindSidewalkRoute(feet, curb, false, 0f, curbRoute) &&
+                    (!allowRoadCrossing || !StreetNetwork.TryFindSidewalkRoute(feet, curb, true, maxCrossingDistance, curbRoute)))
                     return false;
                 curbPoint = curb;
                 pickupPoint = pickup;
                 headingToCurb = true;
-                curbDeadline = now + curbWalkTimeout;
+                float routeDistance = 0f;
+                Vector3 previous = feet;
+                foreach (Vector3 waypoint in curbRoute)
+                {
+                    Vector3 delta = waypoint - previous;
+                    delta.y = 0f;
+                    routeDistance += delta.magnitude;
+                    previous = waypoint;
+                }
+                curbDeadline = now + Mathf.Max(curbWalkTimeout, routeDistance / Mathf.Max(0.1f, walkSpeed) * 1.5f + 2f);
                 blockedSince = 0f;
                 if (!pickupRequests.Contains(this))
                     pickupRequests.Add(this);
+                if (pickupArea != null)
+                {
+                    pickupArea.transform.position = pickupPoint;
+                    pickupArea.SetActive(true);
+                }
                 return true;
             }
 
@@ -335,14 +754,24 @@ namespace ClownTaxi.Runtime
         {
             if (now >= curbDeadline)
             {
+                curbRoute.Clear();
                 CancelPickupRequest(now);
                 return;
             }
 
-            MoveResult result = StepTowards(curbPoint, now);
-            if (result == MoveResult.Arrived)
+            if (curbRoute.Count == 0)
             {
                 BeginWaitingForCab(now);
+                return;
+            }
+
+            MoveResult result = StepTowards(curbRoute[0], now);
+            if (result == MoveResult.Arrived)
+            {
+                curbRoute.RemoveAt(0);
+                blockedSince = 0f;
+                if (curbRoute.Count == 0)
+                    BeginWaitingForCab(now);
                 return;
             }
             if (result != MoveResult.Blocked)
@@ -350,10 +779,18 @@ namespace ClownTaxi.Runtime
 
             Vector3 remaining = curbPoint - transform.position;
             remaining.y = 0f;
-            if (remaining.magnitude <= 1.5f)
+            if (curbRoute.Count == 1 && remaining.magnitude <= 1.5f &&
+                StreetNetwork.TryFindSidewalkRoute(transform.position - Vector3.up * GroundOffset(), curbPoint,
+                    allowRoadCrossing, maxCrossingDistance, curbRoute) && curbRoute.Count == 1)
+            {
+                curbRoute.Clear();
                 BeginWaitingForCab(now);
+            }
             else
+            {
+                curbRoute.Clear();
                 CancelPickupRequest(now);
+            }
         }
 
         private void BeginWaitingForCab(float now)
@@ -384,6 +821,7 @@ namespace ClownTaxi.Runtime
 
         private void ReleasePickupRequest()
         {
+            pendingRequest = false;
             bool wasRequesting = wantsPickup || headingToCurb;
             wantsPickup = false;
             headingToCurb = false;
@@ -417,7 +855,10 @@ namespace ClownTaxi.Runtime
             }
 
             blockedSince = 0f;
-            transform.position = GroundPoint(transform.position + heading * step);
+            Vector3 next = GroundPoint(transform.position + heading * step);
+            if (IsAfterDelivery && Mathf.Abs(next.y - transform.position.y) > 0.5f)
+                return MoveResult.Blocked;
+            transform.position = next;
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(heading), 7f * Time.deltaTime);
             lastHeading = heading;
             return MoveResult.Moving;
@@ -553,6 +994,8 @@ namespace ClownTaxi.Runtime
 
         private float GroundOffset()
         {
+            if (IsInsideBuilding)
+                return hiddenGroundOffset;
             if (ownCollider == null)
                 return 1.04f;
             CapsuleCollider capsule = ownCollider as CapsuleCollider;
@@ -572,10 +1015,15 @@ namespace ClownTaxi.Runtime
 
         private bool IsBlocked(Vector3 direction, float distance)
         {
+            return IsBlockedFrom(transform.position, direction, distance);
+        }
+
+        private bool IsBlockedFrom(Vector3 position, Vector3 direction, float distance)
+        {
             if (distance <= 0f || direction.sqrMagnitude < 0.001f)
                 return false;
-            float radius = ownCollider != null ? Mathf.Max(0.2f, Mathf.Min(ownCollider.bounds.extents.x, ownCollider.bounds.extents.z) * 0.9f) : 0.35f;
-            Vector3 feet = transform.position - Vector3.up * GroundOffset();
+            float radius = bodyRadius;
+            Vector3 feet = position - Vector3.up * GroundOffset();
             for (int level = 0; level < 2; level++)
             {
                 Vector3 origin = feet + Vector3.up * (radius + 0.1f + level * 0.7f);
@@ -603,7 +1051,7 @@ namespace ClownTaxi.Runtime
 
         private bool IsIgnoredCollider(Collider collider)
         {
-            return collider.GetComponentInParent<TaxiController>() != null || StreetNetwork.IsStreetCollider(collider);
+            return (!IsAfterDelivery && collider.GetComponentInParent<TaxiController>() != null) || StreetNetwork.IsStreetCollider(collider);
         }
 
         private void CreatePickupArea()
@@ -630,6 +1078,8 @@ namespace ClownTaxi.Runtime
 
         private void OnDestroy()
         {
+            if (dayClock != null)
+                dayClock.OnDayStarted -= ResetArrivalForDay;
             pickupRequests.Remove(this);
             if (pickupArea != null)
             {

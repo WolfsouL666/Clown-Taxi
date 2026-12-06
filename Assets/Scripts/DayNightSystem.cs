@@ -39,6 +39,7 @@ namespace ClownTaxi.Runtime
         [SerializeField] private Color nightFog = new Color(0.025f, 0.035f, 0.065f);
 
         private float sleepElapsed;
+        private float sleepWarningUntil;
         private float sleepStartHour;
         private float sleepEndHour;
         private bool forcedSleep;
@@ -53,8 +54,6 @@ namespace ClownTaxi.Runtime
         private Quaternion originalSunRotation;
         private Color originalSunColor;
         private float originalSunIntensity;
-        private GUIStyle hudStyle;
-        private GUIStyle sleepStyle;
 
         public static DayNightSystem Instance { get; private set; }
         public static bool IsResting => Instance != null && Instance.IsSleeping;
@@ -182,7 +181,14 @@ namespace ClownTaxi.Runtime
         {
             TaxiController taxi = TaxiController.Instance;
             if (!GameMenu.IsPlaying || !HasStarted || IsSleeping || taxi == null || !taxi.IsOccupied ||
-                taxi.CutsceneActive || taxi.HasPassenger || Mathf.Abs(taxi.Speed) >= 0.5f)
+                taxi.CutsceneActive)
+                return false;
+            if (taxi.HasPassenger)
+            {
+                sleepWarningUntil = Time.time + 3f;
+                return false;
+            }
+            if (Mathf.Abs(taxi.Speed) >= 0.5f)
                 return false;
             BeginSleep(false);
             return true;
@@ -261,43 +267,24 @@ namespace ClownTaxi.Runtime
             }
         }
 
-        private void OnGUI()
+        public bool HudVisible => isActiveAndEnabled && showHud && Instance == this;
+        public float MaximumEnergy => maximumEnergy;
+        public float EnergyProgress => Energy / Mathf.Max(1f, maximumEnergy);
+        public float SleepProgress => sleepElapsed / Mathf.Max(1f, sleepDurationSeconds);
+        public float SleepFade => Mathf.Clamp01(sleepElapsed / 0.6f);
+        public bool ForcedSleep => forcedSleep;
+        public string SleepHint
         {
-            if (!GameMenu.IsPlaying || Instance != this)
-                return;
-            if (hudStyle == null)
+            get
             {
-                hudStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 16,
-                    fontStyle = FontStyle.Bold,
-                    alignment = TextAnchor.MiddleLeft,
-                    normal = { textColor = Color.white }
-                };
-                sleepStyle = new GUIStyle(hudStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24, wordWrap = true };
-            }
-            if (showHud)
-            {
-                int minutes = Mathf.FloorToInt(CurrentHour * 60f);
-                GUI.Box(new Rect(16f, 104f, 250f, 78f), GUIContent.none);
-                GUI.Label(new Rect(28f, 108f, 230f, 30f), $"DAY {DayNumber}   {minutes / 60:00}:{minutes % 60:00}", hudStyle);
-                GUI.Label(new Rect(28f, 140f, 230f, 30f), $"ENERGY: {Energy:0} / {maximumEnergy:0}", hudStyle);
                 TaxiController taxi = TaxiController.Instance;
-                if (taxi != null && taxi.IsOccupied && !IsSleeping)
-                {
-                    string hint = taxi.HasPassenger ? "Finish delivery before sleeping" : Mathf.Abs(taxi.Speed) >= 0.5f ? "Park to sleep or exit" : $"[{sleepKey}] Sleep   [E] Exit";
-                    GUI.Label(new Rect(16f, Screen.height - 40f, Screen.width - 32f, 30f), hint, hudStyle);
-                }
+                if (!HudVisible || taxi == null || !taxi.IsOccupied || IsSleeping)
+                    return null;
+                if (taxi.HasPassenger)
+                    return Time.time < sleepWarningUntil ? "Finish delivery before sleeping" : null;
+                return Mathf.Abs(taxi.Speed) >= 0.5f ? "Park to sleep or exit" :
+                    $"[{sleepKey}] Sleep / recharge     [E] Exit";
             }
-            if (!IsSleeping)
-                return;
-            GUI.depth = -100;
-            Color previous = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, Mathf.Clamp01(sleepElapsed / 0.6f));
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
-            GUI.color = previous;
-            string message = forcedSleep ? "You fell unconscious.\nResting in the taxi until 06:00..." : "Sleeping in the taxi...\nRestoring energy";
-            GUI.Label(new Rect(Screen.width * 0.1f, Screen.height * 0.4f, Screen.width * 0.8f, 120f), message, sleepStyle);
         }
 
         private void OnDestroy()

@@ -57,6 +57,13 @@ namespace ClownTaxi.Runtime
         [SerializeField, Min(0.1f)] private float rideLineDuration = 5f;
         [SerializeField, Min(0f)] private float ridePauseBetweenLines = 4f;
 
+        [Header("Text Style")]
+        [SerializeField] private DialoguePresentation textStyle = new DialoguePresentation();
+        [Header("Pickup Request")]
+        [SerializeField, TextArea(2, 6)] private string pickupRequest = "Deliver me to {destination}";
+        [Header("Accident Comments")]
+        [SerializeField] private AccidentDialogue accidentComments = new AccidentDialogue();
+
         [Header("Default Dialogue (0+ Favor)")]
         [SerializeField] private FavorDialogueSet defaultDialogue = new FavorDialogueSet
         {
@@ -82,10 +89,6 @@ namespace ClownTaxi.Runtime
         private FavorDialogueSet rideDialogue;
         private int rideLineIndex;
         private float rideTimer;
-        private GUIStyle dialogueStyle;
-        private GUIStyle nameStyle;
-        private GUIStyle hintStyle;
-        private readonly GUIContent lineContent = new GUIContent();
 
         public static IReadOnlyList<NpcInteraction> Active => active;
         public string DisplayName => npcDisplayName;
@@ -93,6 +96,12 @@ namespace ClownTaxi.Runtime
         public bool IsInteracting => activeDialogue != null;
         public bool IsRiding => rideDialogue != null;
         public string CurrentRideLine { get; private set; }
+        public DialoguePresentation TextStyle => textStyle;
+        public string GetPickupRequest(string destinationName) =>
+            DialoguePresentation.FormatPickupRequest(pickupRequest, destinationName, npcDisplayName);
+        public string AccidentLine => accidentComments.CurrentLine;
+        public AccidentDialogue AccidentComments => accidentComments;
+        public bool ReactToAccident(float impactSpeed) => isActiveAndEnabled && accidentComments.React(impactSpeed);
         public bool HasNormalInteraction => ResolveDialogue(false) != null;
         public bool HasDeliveryDialogue => ResolveDialogue(true) != null;
 
@@ -137,7 +146,6 @@ namespace ClownTaxi.Runtime
 
         private void Awake()
         {
-            useGUILayout = false;
             passengerNpc = GetComponentInParent<PassengerNpc>();
             CacheParts();
         }
@@ -278,6 +286,10 @@ namespace ClownTaxi.Runtime
 
         public void TickRide(float deltaTime)
         {
+            if (!isActiveAndEnabled)
+                return;
+            if (AccidentLine != null)
+                return;
             if (!IsRiding)
                 return;
 
@@ -306,6 +318,8 @@ namespace ClownTaxi.Runtime
 
         public void EndRide(bool completed = false)
         {
+            if (!completed)
+                accidentComments.Reset();
             if (!IsRiding)
                 return;
 
@@ -342,40 +356,8 @@ namespace ClownTaxi.Runtime
             }
         }
 
-        private void OnGUI()
-        {
-            if (!GameMenu.IsPlaying) return;
-            if (!IsInteracting)
-                return;
-
-            if (dialogueStyle == null)
-            {
-                dialogueStyle = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    wordWrap = true,
-                    richText = false,
-                    normal = { textColor = Color.white }
-                };
-                nameStyle = new GUIStyle(dialogueStyle) { fontSize = 18, fontStyle = FontStyle.Bold };
-                hintStyle = new GUIStyle(dialogueStyle) { fontSize = 14 };
-            }
-
-            dialogueStyle.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.03f), 16, 28);
-            float width = Mathf.Min(760f, Screen.width * 0.85f);
-            GUIContent content = lineContent;
-            content.text = activeDialogue.GetLine(lineIndex);
-            float lineHeight = dialogueStyle.CalcHeight(content, width - 32f);
-            float height = lineHeight + 84f;
-            Rect panel = new Rect((Screen.width - width) * 0.5f, Screen.height * 0.85f - height, width, height);
-            Color previousColor = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.8f);
-            GUI.DrawTexture(panel, Texture2D.whiteTexture);
-            GUI.color = previousColor;
-            GUI.Label(new Rect(panel.x + 16f, panel.y + 12f, width - 32f, 26f), npcDisplayName, nameStyle);
-            GUI.Label(new Rect(panel.x + 16f, panel.y + 40f, width - 32f, lineHeight), content, dialogueStyle);
-            GUI.Label(new Rect(panel.x + 16f, panel.yMax - 32f, width - 32f, 24f),
-                activeDialogue.NextLine(lineIndex) < activeDialogue.LineCount ? "[E] Continue" : "[E] Close", hintStyle);
-        }
+        public bool ConversationVisible => isActiveAndEnabled && IsInteracting;
+        public string ConversationLine => IsInteracting ? activeDialogue.GetLine(lineIndex) : null;
+        public bool ConversationHasNext => IsInteracting && activeDialogue.NextLine(lineIndex) < activeDialogue.LineCount;
     }
 }

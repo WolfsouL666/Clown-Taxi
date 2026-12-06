@@ -51556,9 +51556,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   startingBalance: 0
-  baseDeliveryPay: 25
   bonusPerFavor: 0.01
-  maxFavorBonus: 2
+  maxFavorBonus: 0.5
   showHud: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

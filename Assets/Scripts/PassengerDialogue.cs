@@ -15,12 +15,29 @@ namespace ClownTaxi.Runtime
         [SerializeField, Min(0f)] private float pauseBetweenLines = 4f;
         [SerializeField] private bool loop;
 
+        [Header("Text Style")]
+        [SerializeField] private DialoguePresentation textStyle = new DialoguePresentation();
+        [Header("Pickup Request")]
+        [SerializeField, TextArea(2, 6)] private string pickupRequest = "Deliver me to {destination}";
+        [Header("Accident Comments")]
+        [SerializeField] private AccidentDialogue accidentComments = new AccidentDialogue();
+
         private int nextLine;
         private float remainingTime;
         private bool playing;
         private string[] activeLines;
 
         public string CurrentLine { get; private set; }
+        public DialoguePresentation TextStyle => textStyle;
+        public string GetPickupRequest(string destinationName)
+        {
+            NpcInteraction npc = GetComponentInParent<PassengerNpc>()?.GetComponentInChildren<NpcInteraction>();
+            return DialoguePresentation.FormatPickupRequest(pickupRequest, destinationName,
+                npc != null ? npc.DisplayName : gameObject.name);
+        }
+        public string AccidentLine => accidentComments.CurrentLine;
+        public AccidentDialogue AccidentComments => accidentComments;
+        public bool ReactToAccident(float impactSpeed) => isActiveAndEnabled && accidentComments.React(impactSpeed);
 
         private static bool HasAnyLine(string[] set)
         {
@@ -48,6 +65,7 @@ namespace ClownTaxi.Runtime
 
         public void BeginRide()
         {
+            accidentComments.Reset();
             activeLines = SelectLines();
             nextLine = 0;
             remainingTime = Mathf.Max(0f, startDelay);
@@ -57,12 +75,17 @@ namespace ClownTaxi.Runtime
 
         public void EndRide()
         {
+            accidentComments.Reset();
             playing = false;
             CurrentLine = null;
         }
 
         public void Tick(float deltaTime)
         {
+            if (!isActiveAndEnabled)
+                return;
+            if (AccidentLine != null)
+                return;
             if (!playing || !isActiveAndEnabled)
                 return;
 
@@ -98,7 +121,8 @@ namespace ClownTaxi.Runtime
                 }
             }
 
-            EndRide();
+            playing = false;
+            CurrentLine = null;
         }
 
         private void OnDisable()

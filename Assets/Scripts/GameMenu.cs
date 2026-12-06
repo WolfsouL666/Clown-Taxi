@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -22,39 +23,137 @@ namespace ClownTaxi.Runtime
             Main,
             Playing,
             Pause,
-            Options
+            Options,
+            Shop
         }
 
         private static GameMenu instance;
         private MenuState state;
         private MenuState optionsReturnState;
-        private GameObject overlay;
-        private GameObject mainPanel;
-        private GameObject pausePanel;
-        private GameObject optionsPanel;
-        private Button startButton;
-        private Button resumeButton;
-        private Button backButton;
+        [Header("Editable Hierarchy")]
+        [SerializeField] private Canvas menuCanvas;
+        [SerializeField] private GameObject overlay;
+        [SerializeField] private GameObject mainPanel;
+        [SerializeField] private GameObject pausePanel;
+        [SerializeField] private GameObject optionsPanel;
+        [SerializeField] private GameObject shopPanel;
+        [SerializeField] private Text shopBalance;
+        [SerializeField] private Button leaveShopButton;
+        [SerializeField] private GameMenuShopRow shopRowTemplate;
+        [SerializeField] private GameObject emptyShopMessage;
+        [SerializeField] private List<GameMenuShopRow> authoredShopRows = new List<GameMenuShopRow>();
+        private readonly List<GameMenuShopRow> shopRows = new List<GameMenuShopRow>();
+        private readonly List<GameMenuShopRow> runtimeShopRows = new List<GameMenuShopRow>();
+        private readonly List<Button> purchaseButtons = new List<Button>();
+        private readonly List<UnityAction> purchaseActions = new List<UnityAction>();
+        private readonly List<Text> purchaseLabels = new List<Text>();
+        private readonly List<ShopItem> displayedItems = new List<ShopItem>();
+        private readonly List<ShopItem> displayedCatalog = new List<ShopItem>();
+        [SerializeField] private RectTransform shopContent;
+        [SerializeField] private ScrollRect shopScroll;
+        private CarShop displayedShop;
+        [SerializeField] private Button startButton;
+        [SerializeField] private Button mainOptionsButton;
+        [SerializeField] private Button mainQuitButton;
+        [SerializeField] private Button resumeButton;
+        [SerializeField] private Button pauseOptionsButton;
+        [SerializeField] private Button restartButton;
+        [SerializeField] private Button pauseQuitButton;
+        [SerializeField] private Button backButton;
         private Font font;
+        [SerializeField] private RectTransform safeAreaRoot;
+        [SerializeField] private RectTransform fitRoot;
+        [SerializeField] private RectTransform layoutRoot;
+        [SerializeField, Range(0.1f, 1f)] private float maximumMenuScale = 0.85f;
+        private Rect lastSafeArea;
+        private Vector2 lastScreenSize;
+        private readonly Dictionary<Text, int> textSizes = new Dictionary<Text, int>();
+        [SerializeField] private Text volumeValue;
+        [SerializeField] private Text scaleValue;
+        [SerializeField] private Text motionValue;
+        [SerializeField] private Text shopFeedback;
+        [SerializeField] private Slider volumeSlider;
+        [SerializeField] private Slider scaleSlider;
+        [SerializeField] private Button motionButton;
+        private readonly List<UnityAction> unbindActions = new List<UnityAction>();
+        private GameObject lastShopSelection;
+        private bool shopRowsDirty = true;
+        private const string VolumeKey = "ClownTaxi.MasterVolume";
+        private const string ScaleKey = "ClownTaxi.UiTextScale";
+        private const string MotionKey = "ClownTaxi.ReduceDialogueMotion";
 
         public static bool IsPlaying => instance == null || instance.state == MenuState.Playing;
+        public static bool IsShopOpen => instance != null && instance.state == MenuState.Shop;
+        public static float MasterVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
+        public static float UiTextScale => Mathf.Clamp(PlayerPrefs.GetFloat(ScaleKey, 1f), 0.85f, 1.3f);
+        public static bool ReduceDialogueMotion => PlayerPrefs.GetInt(MotionKey, 0) != 0;
+
+        public static GameMenu EnsureInstance()
+        {
+            if (instance == null)
+            {
+                GameMenu menu = FindAnyObjectByType<GameMenu>();
+                if (menu == null)
+                    menu = new GameObject("Game Menu").AddComponent<GameMenu>();
+                instance = menu;
+            }
+            return instance;
+        }
+
+        public static void OpenShop()
+        {
+            CarShop shop = CarShop.Instance;
+            if (!IsPlaying || shop == null || !shop.CanOpen)
+                return;
+            GameMenu menu = EnsureInstance();
+            shop.BeginVisit();
+            TaxiController.Instance.StopDriving();
+            menu.RefreshShop();
+            menu.Show(MenuState.Shop);
+        }
+
+        public static void CloseShop()
+        {
+            if (instance != null && instance.state == MenuState.Shop)
+                instance.Show(MenuState.Playing);
+        }
 
         private void Awake()
         {
+            if (instance != null && instance != this)
+            {
+                Destroy(this);
+                return;
+            }
             instance = this;
             Time.timeScale = 0f;
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            AudioListener.volume = MasterVolume;
             BuildMenu();
+            EnsureShopHierarchy();
+            BindMenu();
+            Show(state);
         }
 
         private void Start()
         {
-            Show(MenuState.Main);
+            if (instance == this)
+                Show(state);
         }
 
         private void Update()
         {
-            if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (instance != this)
+                return;
+            UpdateSafeArea();
+            if (state == MenuState.Shop)
+            {
+                RefreshShop();
+                KeepShopSelectionVisible();
+            }
+            bool cancel = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+            cancel |= Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
+            bool pause = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
+            if (!cancel && !(pause && (state == MenuState.Playing || state == MenuState.Pause)))
                 return;
 
             switch (state)
@@ -68,6 +167,9 @@ namespace ClownTaxi.Runtime
                 case MenuState.Options:
                     Show(optionsReturnState);
                     break;
+                case MenuState.Shop:
+                    CloseShop();
+                    break;
             }
         }
 
@@ -78,16 +180,18 @@ namespace ClownTaxi.Runtime
             Time.timeScale = playing ? 1f : 0f;
             Cursor.lockState = playing ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !playing;
-            overlay.SetActive(!playing);
-            mainPanel.SetActive(state == MenuState.Main);
-            pausePanel.SetActive(state == MenuState.Pause);
-            optionsPanel.SetActive(state == MenuState.Options);
+            if (overlay != null) overlay.SetActive(!playing);
+            if (mainPanel != null) mainPanel.SetActive(state == MenuState.Main);
+            if (pausePanel != null) pausePanel.SetActive(state == MenuState.Pause);
+            if (optionsPanel != null) optionsPanel.SetActive(state == MenuState.Options);
+            if (shopPanel != null) shopPanel.SetActive(state == MenuState.Shop);
+            lastShopSelection = null;
 
             if (EventSystem.current == null)
                 return;
 
             EventSystem.current.SetSelectedGameObject(null);
-            Button selected = state == MenuState.Main ? startButton : state == MenuState.Pause ? resumeButton : backButton;
+            Selectable selected = state == MenuState.Main ? startButton : state == MenuState.Pause ? resumeButton : state == MenuState.Shop ? leaveShopButton : (Selectable)volumeSlider;
             if (!playing && selected != null)
                 EventSystem.current.SetSelectedGameObject(selected.gameObject);
         }
@@ -114,11 +218,15 @@ namespace ClownTaxi.Runtime
 #endif
         }
 
-        private void BuildMenu()
+        public bool BuildMenu()
         {
+            if (menuCanvas != null || overlay != null || mainPanel != null || pausePanel != null || optionsPanel != null || shopPanel != null || GetComponentInChildren<Canvas>(true) != null)
+                return false;
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             GameObject canvasObject = new GameObject("Menu Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasObject.transform.SetParent(transform, false);
             Canvas canvas = canvasObject.GetComponent<Canvas>();
+            menuCanvas = canvas;
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 100;
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
@@ -126,7 +234,7 @@ namespace ClownTaxi.Runtime
             scaler.referenceResolution = new Vector2(800f, 800f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-            if (FindAnyObjectByType<EventSystem>() == null)
+            if (FindAnyObjectByType<EventSystem>(FindObjectsInactive.Include) == null)
             {
                 GameObject events = new GameObject("Menu Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
                 events.transform.SetParent(transform, false);
@@ -136,42 +244,437 @@ namespace ClownTaxi.Runtime
             RectTransform backdrop = CreateRect("Backdrop", canvasObject.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             backdrop.gameObject.AddComponent<Image>().color = backgroundColor;
             overlay = backdrop.gameObject;
-            mainPanel = CreatePanel("Main Menu", backdrop, "CLOWN\nTAXI", "CARNIVAL DISTRICT", "");
-            pausePanel = CreatePanel("Pause Menu", backdrop, "ON A\nBREAK", "METER PAUSED", "");
-            optionsPanel = CreatePanel("Options", backdrop, "OPTIONS", "THE DASHBOARD", "");
+            safeAreaRoot = CreateRect("Safe Area", backdrop, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            fitRoot = CreateRect("Safe Area Fit", safeAreaRoot, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.zero, new Vector2(752f, 732f));
+            layoutRoot = CreateRect("Menu Layout", fitRoot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            mainPanel = CreatePanel("Main Menu", layoutRoot, "CLOWN\nTAXI", "CARNIVAL DISTRICT / TAXI SERVICE", "");
+            pausePanel = CreatePanel("Pause Menu", layoutRoot, "ON A\nBREAK", "OFF DUTY / METER PAUSED", "Your shift can wait.");
+            optionsPanel = CreatePanel("Options", layoutRoot, "OPTIONS", "THE DASHBOARD / PREFERENCES", "Tune your drive");
+            BuildShop(layoutRoot);
 
-            startButton = CreateButton(mainPanel.transform, "Start Game", 302f, true, () => Show(MenuState.Playing));
-            CreateButton(mainPanel.transform, "Options", 370f, false, OpenOptions);
-            CreateButton(mainPanel.transform, "Exit Game", 438f, false, QuitGame);
-            CreateText(mainPanel.transform, "WASD DRIVE   SPACE BRAKE   R SLEEP\nE INTERACT   ESC PAUSE", 524f, 48f, 13, new Color(0.6f, 0.66f, 0.75f), FontStyle.Normal);
+            startButton = CreateButton(mainPanel.transform, "Start Shift", 304f, true);
+            mainOptionsButton = CreateButton(mainPanel.transform, "Options", 378f, false);
+            mainQuitButton = CreateButton(mainPanel.transform, "Exit Game", 452f, false);
+            CreateText(mainPanel.transform, "DRIVE  WASD     BRAKE  SPACE\nINTERACT  E     SLEEP  R     PAUSE  ESC", 548f, 66f, 13, new Color(0.68f, 0.74f, 0.82f), FontStyle.Normal, 424f);
+            CreateText(mainPanel.transform, "PICK UP. DROP OFF. KEEP THE METER RUNNING.", 628f, 30f, 11, accentColor, FontStyle.Bold, 424f);
 
-            resumeButton = CreateButton(pausePanel.transform, "Resume", 290f, true, () => Show(MenuState.Playing));
-            CreateButton(pausePanel.transform, "Options", 358f, false, OpenOptions);
-            CreateButton(pausePanel.transform, "Main Menu", 426f, false, ReturnToMainMenu);
-            CreateButton(pausePanel.transform, "Exit Game", 494f, false, QuitGame);
+            resumeButton = CreateButton(pausePanel.transform, "Back to the Road", 304f, true);
+            pauseOptionsButton = CreateButton(pausePanel.transform, "Options", 378f, false);
+            restartButton = CreateButton(pausePanel.transform, "Main Menu / Restart Shift", 452f, false);
+            pauseQuitButton = CreateButton(pausePanel.transform, "Exit Game", 526f, false);
+            CreateText(pausePanel.transform, "ESC / CONTROLLER B TO RESUME", 624f, 32f, 12, accentColor, FontStyle.Bold, 424f);
 
-            backButton = CreateButton(optionsPanel.transform, "Back", 494f, true, () => Show(optionsReturnState));
-            mainPanel.SetActive(false);
+            BuildOptions();
+            mainPanel.SetActive(true);
             pausePanel.SetActive(false);
             optionsPanel.SetActive(false);
+            shopPanel.SetActive(false);
+            return true;
+        }
+
+        public bool EnsureShopHierarchy()
+        {
+            bool changed = false;
+            if (shopPanel == null && layoutRoot != null)
+            {
+                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                BuildShop(layoutRoot);
+                changed = true;
+            }
+            if (shopContent == null)
+                return changed;
+            foreach (GameMenuShopRow row in shopContent.GetComponentsInChildren<GameMenuShopRow>(true))
+            {
+                if (row == shopRowTemplate || authoredShopRows.Contains(row) || runtimeShopRows.Contains(row))
+                    continue;
+                authoredShopRows.Add(row);
+                changed = true;
+            }
+            if (Application.isPlaying || shopRowTemplate == null)
+                return changed;
+            foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+                foreach (CarShop shop in root.GetComponentsInChildren<CarShop>(true))
+                    foreach (ShopItem item in shop.Catalog)
+                    {
+                        if (item == null || authoredShopRows.Exists(row => row != null && row.Item == item))
+                            continue;
+                        GameMenuShopRow row = Instantiate(shopRowTemplate, shopContent, false);
+                        row.name = item.DisplayName;
+                        row.SetItem(item);
+                        row.gameObject.SetActive(true);
+                        authoredShopRows.Add(row);
+                        changed = true;
+                    }
+            return changed;
+        }
+
+        private void UpdateSafeArea()
+        {
+            if (safeAreaRoot == null || fitRoot == null || menuCanvas == null)
+                return;
+            Vector2 screenSize = new Vector2(Screen.width, Screen.height);
+            Rect safe = Screen.safeArea;
+            if (screenSize == lastScreenSize && safe == lastSafeArea)
+                return;
+            lastScreenSize = screenSize;
+            lastSafeArea = safe;
+            if (screenSize.x <= 0f || screenSize.y <= 0f)
+                return;
+            safeAreaRoot.anchorMin = new Vector2(safe.xMin / screenSize.x, safe.yMin / screenSize.y);
+            safeAreaRoot.anchorMax = new Vector2(safe.xMax / screenSize.x, safe.yMax / screenSize.y);
+            float canvasScale = Mathf.Max(0.01f, menuCanvas.scaleFactor);
+            Vector2 available = safe.size / canvasScale;
+            Vector2 size = fitRoot.rect.size;
+            float fit = Mathf.Min(maximumMenuScale, Mathf.Min(available.x / Mathf.Max(1f, size.x), available.y / Mathf.Max(1f, size.y)));
+            fitRoot.localScale = Vector3.one * Mathf.Max(0.01f, fit);
+        }
+
+        private void BuildOptions()
+        {
+            Transform panel = optionsPanel.transform;
+            CreateText(panel, "MASTER VOLUME", 202f, 30f, 16, Color.white, FontStyle.Bold, 424f);
+            volumeValue = CreateText(panel, "", 236f, 26f, 14, accentColor, FontStyle.Bold, 424f);
+            volumeSlider = CreateSlider(panel, 276f, 0f, 1f, 1f);
+            CreateText(panel, "UI TEXT SIZE", 326f, 30f, 16, Color.white, FontStyle.Bold, 424f);
+            scaleValue = CreateText(panel, "", 360f, 26f, 14, accentColor, FontStyle.Bold, 424f);
+            scaleSlider = CreateSlider(panel, 400f, 0.85f, 1.3f, 1f);
+            motionButton = CreateButton(panel, "Reduce Dialogue Motion: OFF", 464f, false);
+            motionValue = motionButton.GetComponentInChildren<Text>();
+            motionValue.fontSize = 16;
+            CreateText(panel, "Less animated dialogue presentation.\nPreferences save automatically.", 532f, 54f, 12, new Color(0.68f, 0.74f, 0.82f), FontStyle.Normal, 424f);
+            backButton = CreateButton(panel, "Back", 606f, true);
+            Navigation navigation = volumeSlider.navigation;
+            navigation.mode = Navigation.Mode.Explicit;
+            navigation.selectOnUp = backButton;
+            navigation.selectOnDown = scaleSlider;
+            volumeSlider.navigation = navigation;
+            navigation.selectOnUp = volumeSlider;
+            navigation.selectOnDown = motionButton;
+            scaleSlider.navigation = navigation;
+            navigation.selectOnUp = scaleSlider;
+            navigation.selectOnDown = backButton;
+            motionButton.navigation = navigation;
+            navigation.selectOnUp = motionButton;
+            navigation.selectOnDown = volumeSlider;
+            backButton.navigation = navigation;
+        }
+
+        private void BindMenu()
+        {
+            BindButton(startButton, () => Show(MenuState.Playing));
+            BindButton(resumeButton, () => Show(MenuState.Playing));
+            BindButton(mainOptionsButton, OpenOptions);
+            BindButton(pauseOptionsButton, OpenOptions);
+            BindButton(mainQuitButton, QuitGame);
+            BindButton(pauseQuitButton, QuitGame);
+            BindButton(restartButton, ReturnToMainMenu);
+            BindButton(backButton, () => Show(optionsReturnState));
+            BindButton(leaveShopButton, CloseShop);
+            BindButton(motionButton, () =>
+            {
+                PlayerPrefs.SetInt(MotionKey, ReduceDialogueMotion ? 0 : 1);
+                PlayerPrefs.Save();
+                UpdateOptionValues();
+            });
+            if (volumeSlider != null)
+            {
+                volumeSlider.SetValueWithoutNotify(MasterVolume);
+                UnityAction<float> action = value =>
+                {
+                    AudioListener.volume = Mathf.Clamp01(value);
+                    PlayerPrefs.SetFloat(VolumeKey, AudioListener.volume);
+                    PlayerPrefs.Save();
+                    UpdateOptionValues();
+                };
+                volumeSlider.onValueChanged.AddListener(action);
+                unbindActions.Add(() => { if (volumeSlider != null) volumeSlider.onValueChanged.RemoveListener(action); });
+            }
+            if (scaleSlider != null)
+            {
+                scaleSlider.SetValueWithoutNotify(UiTextScale);
+                UnityAction<float> action = value =>
+                {
+                    PlayerPrefs.SetFloat(ScaleKey, Mathf.Clamp(value, 0.85f, 1.3f));
+                    PlayerPrefs.Save();
+                    UpdateOptionValues();
+                    ApplyTextScale();
+                };
+                scaleSlider.onValueChanged.AddListener(action);
+                unbindActions.Add(() => { if (scaleSlider != null) scaleSlider.onValueChanged.RemoveListener(action); });
+            }
+            foreach (Text text in GetComponentsInChildren<Text>(true))
+                if (shopRowTemplate == null || !text.transform.IsChildOf(shopRowTemplate.transform))
+                    textSizes[text] = text.fontSize;
+            ApplyTextScale();
+            UpdateOptionValues();
+            if (shopRowTemplate != null && shopRowTemplate.gameObject.scene.IsValid())
+                shopRowTemplate.gameObject.SetActive(false);
+        }
+
+        private void BindButton(Button button, UnityAction action)
+        {
+            if (button == null)
+                return;
+            button.onClick.AddListener(action);
+            unbindActions.Add(() => { if (button != null) button.onClick.RemoveListener(action); });
+        }
+
+        private void UpdateOptionValues()
+        {
+            if (volumeValue != null) volumeValue.text = MasterVolume <= 0f ? "MUTED" : $"{Mathf.RoundToInt(MasterVolume * 100f)}%";
+            if (scaleValue != null) scaleValue.text = $"{Mathf.RoundToInt(UiTextScale * 100f)}% / MENU + HUD";
+            if (motionValue != null) motionValue.text = "Reduce Dialogue Motion: " + (ReduceDialogueMotion ? "ON" : "OFF");
+        }
+
+        private void ApplyTextScale()
+        {
+            foreach (KeyValuePair<Text, int> entry in textSizes)
+                if (entry.Key != null)
+                    entry.Key.fontSize = Mathf.Max(1, Mathf.RoundToInt(entry.Value * UiTextScale));
+        }
+
+        private Slider CreateSlider(Transform parent, float top, float min, float max, float value)
+        {
+            RectTransform rect = CreateRect("Setting Slider", parent, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -top), new Vector2(376f, 36f));
+            rect.gameObject.AddComponent<Image>().color = new Color(0.12f, 0.15f, 0.2f);
+            Slider slider = rect.gameObject.AddComponent<Slider>();
+            RectTransform track = CreateRect("Track", rect, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-24f, -26f));
+            track.gameObject.AddComponent<Image>().color = new Color(0.26f, 0.31f, 0.39f);
+            RectTransform fill = CreateRect("Fill", track, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            fill.gameObject.AddComponent<Image>().color = accentColor;
+            RectTransform handleArea = CreateRect("Handle Area", rect, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-24f, 0f));
+            RectTransform handle = CreateRect("Handle", handleArea, Vector2.zero, Vector2.up, Vector2.zero, new Vector2(24f, 0f));
+            Image handleImage = handle.gameObject.AddComponent<Image>();
+            handleImage.color = Color.white;
+            slider.fillRect = fill;
+            slider.handleRect = handle;
+            slider.targetGraphic = handleImage;
+            slider.minValue = min;
+            slider.maxValue = max;
+            slider.SetValueWithoutNotify(value);
+            ColorBlock colors = slider.colors;
+            colors.selectedColor = accentColor;
+            colors.highlightedColor = accentColor;
+            slider.colors = colors;
+            return slider;
+        }
+
+        private void BuildShop(Transform parent)
+        {
+            shopPanel = CreatePanel("Car Shop", parent, "TAXI UPGRADES", "PIT STOP / CARNIVAL DISTRICT", "");
+            RectTransform panel = shopPanel.GetComponent<RectTransform>();
+            panel.sizeDelta = new Vector2(720f, 700f);
+            shopBalance = CreateText(panel, "", 154f, 34f, 18, accentColor, FontStyle.Bold, 660f);
+            RectTransform viewport = CreateRect("Shop Viewport", panel, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -378f), new Vector2(660f, 360f));
+            viewport.gameObject.AddComponent<Image>().color = panelColor;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            shopContent = CreateRect("Items", viewport, new Vector2(0f, 1f), Vector2.one, Vector2.zero, new Vector2(0f, 360f));
+            shopContent.pivot = new Vector2(0.5f, 1f);
+            VerticalLayoutGroup contentLayout = shopContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            contentLayout.spacing = 12f;
+            contentLayout.childControlWidth = true;
+            contentLayout.childControlHeight = true;
+            contentLayout.childForceExpandWidth = true;
+            contentLayout.childForceExpandHeight = false;
+            ContentSizeFitter contentFitter = shopContent.gameObject.AddComponent<ContentSizeFitter>();
+            contentFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            shopScroll = viewport.gameObject.AddComponent<ScrollRect>();
+            shopScroll.viewport = viewport;
+            shopScroll.content = shopContent;
+            shopScroll.horizontal = false;
+            shopScroll.movementType = ScrollRect.MovementType.Clamped;
+            shopScroll.scrollSensitivity = 30f;
+            shopFeedback = CreateText(panel, "Choose an upgrade. Scroll for more.", 566f, 30f, 14, accentColor, FontStyle.Bold, 650f);
+            shopFeedback.resizeTextForBestFit = true;
+            shopFeedback.resizeTextMinSize = 11;
+            shopFeedback.resizeTextMaxSize = 18;
+            CreateText(panel, "Installed for this shift. Each upgrade can be bought once.", 598f, 26f, 12, new Color(0.68f, 0.74f, 0.82f), FontStyle.Normal, 650f);
+            leaveShopButton = CreateButton(panel, "Leave Shop / ESC", 620f, false);
+            emptyShopMessage = CreateText(shopContent, "NO UPGRADES IN STOCK\nCome back when the catalog is stocked.", 80f, 100f, 20, Color.white, FontStyle.Normal, 600f).gameObject;
+            emptyShopMessage.AddComponent<LayoutElement>().preferredHeight = 160f;
+            emptyShopMessage.SetActive(false);
+            BuildShopRowTemplate(panel);
+            shopPanel.SetActive(false);
+        }
+
+        private void BuildShopRowTemplate(Transform parent)
+        {
+            RectTransform row = CreateRect("Shop Row Template", parent, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(660f, 160f));
+            row.pivot = new Vector2(0.5f, 1f);
+            row.gameObject.AddComponent<Image>().color = new Color(0.09f, 0.12f, 0.17f);
+            VerticalLayoutGroup layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 16, 16);
+            layout.spacing = 8f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            Text name = CreateText(row, "Upgrade Name", 16f, 30f, 19, Color.white, FontStyle.Bold, 624f);
+            name.name = "Item Name";
+            name.alignment = TextAnchor.UpperLeft;
+            name.gameObject.AddComponent<LayoutElement>().minHeight = 30f;
+            Text detail = CreateText(row, "Upgrade description", 54f, 24f, 14, new Color(0.74f, 0.8f, 0.88f), FontStyle.Normal, 624f);
+            detail.name = "Item Description";
+            detail.alignment = TextAnchor.UpperLeft;
+            detail.gameObject.AddComponent<LayoutElement>().minHeight = 24f;
+            Button button = CreateButton(row, "Buy", 86f, true);
+            button.name = "Purchase";
+            button.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
+            Text label = button.GetComponentInChildren<Text>();
+            label.fontSize = 16;
+            shopRowTemplate = row.gameObject.AddComponent<GameMenuShopRow>();
+            shopRowTemplate.SetReferences(name, detail, button, label);
+            row.gameObject.SetActive(false);
+        }
+
+        private void RebuildShopRows(CarShop shop)
+        {
+            for (int i = 0; i < purchaseButtons.Count; i++)
+                if (purchaseButtons[i] != null)
+                    purchaseButtons[i].onClick.RemoveListener(purchaseActions[i]);
+            foreach (GameMenuShopRow existing in shopRows)
+            {
+                if (existing == null)
+                    continue;
+                existing.gameObject.SetActive(false);
+            }
+            foreach (GameMenuShopRow row in authoredShopRows)
+                if (row != null && row != shopRowTemplate)
+                    row.gameObject.SetActive(false);
+            shopRows.Clear();
+            purchaseButtons.Clear();
+            purchaseActions.Clear();
+            purchaseLabels.Clear();
+            displayedItems.Clear();
+            displayedCatalog.Clear();
+            displayedShop = shop;
+            shopRowsDirty = false;
+            if (shop != null && shopContent != null)
+                displayedCatalog.AddRange(shop.Catalog);
+            foreach (ShopItem item in displayedCatalog)
+            {
+                if (item == null || displayedItems.Contains(item))
+                    continue;
+                GameMenuShopRow row = authoredShopRows.Find(candidate => candidate != null && candidate != shopRowTemplate && candidate.Item == item);
+                if (row == null)
+                    row = runtimeShopRows.Find(candidate => candidate != null && candidate.Item == item);
+                if (row == null)
+                {
+                    if (shopRowTemplate == null)
+                        continue;
+                    row = Instantiate(shopRowTemplate, shopContent, false);
+                    row.name = item.DisplayName;
+                    row.SetItem(item);
+                    runtimeShopRows.Add(row);
+                    foreach (Text text in row.GetComponentsInChildren<Text>(true))
+                        textSizes[text] = text.fontSize;
+                }
+                row.gameObject.SetActive(true);
+                shopRows.Add(row);
+                displayedItems.Add(item);
+                foreach (Text text in row.GetComponentsInChildren<Text>(true))
+                    if (!textSizes.ContainsKey(text))
+                        textSizes[text] = text.fontSize;
+                Button button = row.PurchaseButton;
+                UnityAction action = () =>
+                {
+                    bool purchased = displayedShop != null && displayedShop.TryPurchase(item);
+                    if (shopFeedback != null)
+                        shopFeedback.text = purchased ? $"Installed: {item.DisplayName}" : "Purchase unavailable. Check your balance and shop access.";
+                    RefreshShop();
+                };
+                if (button != null)
+                    button.onClick.AddListener(action);
+                purchaseButtons.Add(button);
+                purchaseActions.Add(action);
+                purchaseLabels.Add(row.PurchaseLabel);
+            }
+            ApplyTextScale();
+            if (emptyShopMessage != null)
+                emptyShopMessage.SetActive(displayedItems.Count == 0);
+            if (shopContent != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(shopContent);
+            if (shopScroll != null)
+            {
+                shopScroll.StopMovement();
+                shopScroll.verticalNormalizedPosition = 1f;
+            }
+            lastShopSelection = null;
+            if (shopFeedback != null)
+                shopFeedback.text = displayedItems.Count == 0 ? "No purchases available at this pit stop." : "Choose an upgrade. Scroll for more.";
+        }
+
+        private void RefreshShop()
+        {
+            CarShop shop = CarShop.Instance;
+            bool rebuild = shopRowsDirty || displayedShop != shop || displayedCatalog.Count != (shop != null && shopContent != null ? shop.Catalog.Count : 0);
+            if (!rebuild && shop != null)
+            {
+                for (int i = 0; i < displayedCatalog.Count; i++)
+                    rebuild |= displayedCatalog[i] != shop.Catalog[i];
+            }
+            if (rebuild)
+                RebuildShopRows(shop);
+            decimal balance = BalanceAccount.EnsureInstance().Balance;
+            if (shopBalance != null) shopBalance.text = $"AVAILABLE BALANCE  ${balance:0.00}";
+            for (int i = 0; i < purchaseButtons.Count; i++)
+            {
+                ShopItem item = displayedItems[i];
+                bool owned = shop != null && shop.IsOwned(item);
+                decimal price = item != null ? item.Price : 0m;
+                bool affordable = balance >= price;
+                if (purchaseButtons[i] != null)
+                    purchaseButtons[i].interactable = shop != null && item != null && !owned && affordable;
+                if (purchaseLabels[i] != null)
+                    purchaseLabels[i].text = item == null ? "UNAVAILABLE" : owned ? "INSTALLED / OWNED" : affordable ? $"INSTALL / ${price:0.00}" : $"${price:0.00} / SHORT ${price - balance:0.00}";
+                if (purchaseButtons[i] != null && !purchaseButtons[i].interactable && leaveShopButton != null && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == purchaseButtons[i].gameObject)
+                    EventSystem.current.SetSelectedGameObject(leaveShopButton.gameObject);
+            }
+        }
+
+        private void KeepShopSelectionVisible()
+        {
+            GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            if (selected == null || selected == lastShopSelection || shopContent == null || shopScroll == null || shopScroll.viewport == null)
+                return;
+            lastShopSelection = selected;
+            if (!selected.transform.IsChildOf(shopContent))
+                return;
+            GameMenuShopRow selectedRow = selected.GetComponentInParent<GameMenuShopRow>();
+            if (selectedRow == null)
+                return;
+            RectTransform row = selectedRow.transform as RectTransform;
+            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(shopContent, row);
+            float top = shopContent.rect.yMax - bounds.max.y;
+            float bottom = shopContent.rect.yMax - bounds.min.y;
+            float visibleTop = shopContent.anchoredPosition.y;
+            float viewportHeight = shopScroll.viewport.rect.height;
+            float target = visibleTop;
+            if (top < visibleTop)
+                target = top;
+            else if (bottom > visibleTop + viewportHeight)
+                target = row.rect.height > viewportHeight ? top : bottom - viewportHeight;
+            shopScroll.StopMovement();
+            shopContent.anchoredPosition = new Vector2(0f, Mathf.Clamp(target, 0f, Mathf.Max(0f, shopContent.rect.height - viewportHeight)));
         }
 
         private GameObject CreatePanel(string panelName, Transform parent, string title, string caption, string subtitle)
         {
-            RectTransform panel = CreateRect(panelName, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(440f, 620f));
+            RectTransform panel = CreateRect(panelName, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(480f, 700f));
             panel.gameObject.AddComponent<Image>().color = panelColor;
             RectTransform stripe = CreateRect("Accent", panel, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -3f), new Vector2(0f, 6f));
             stripe.gameObject.AddComponent<Image>().color = accentColor;
-            CreateText(panel, caption, 38f, 26f, 14, accentColor, FontStyle.Bold);
-            CreateText(panel, title, 78f, 150f, 58, Color.white, FontStyle.Bold);
-            CreateText(panel, subtitle, 230f, 38f, 16, new Color(0.68f, 0.74f, 0.82f), FontStyle.Normal);
+            bool stacked = title.Contains("\n");
+            CreateText(panel, caption, 30f, 30f, 12, accentColor, FontStyle.Bold, 424f);
+            CreateText(panel, title, 76f, stacked ? 172f : 60f, stacked ? 52 : 32, Color.white, FontStyle.Bold, panelName == "Car Shop" ? 660f : 424f);
+            CreateText(panel, subtitle, stacked ? 254f : 144f, 36f, 13, new Color(0.74f, 0.8f, 0.88f), FontStyle.Normal, 424f);
 
-            for (int i = 0; i < 22; i++)
+            RectTransform checkers = CreateRect("Checker Band", panel, Vector2.zero, Vector2.right, new Vector2(0f, 10f), new Vector2(0f, 20f));
+            for (int i = 0; i < 24; i++)
             {
                 for (int row = 0; row < 2; row++)
                 {
-                    RectTransform tile = CreateRect("Checker", panel, Vector2.zero, Vector2.zero,
-                        new Vector2(i * 20f + 10f, row * 10f + 5f), new Vector2(20f, 10f));
+                    RectTransform tile = CreateRect("Checker", checkers, new Vector2(i / 24f, row * 0.5f), new Vector2((i + 1f) / 24f, (row + 1f) * 0.5f), Vector2.zero, Vector2.zero);
                     Image image = tile.gameObject.AddComponent<Image>();
                     image.color = (i + row) % 2 == 0 ? accentColor : panelColor;
                     image.raycastTarget = false;
@@ -181,9 +684,9 @@ namespace ClownTaxi.Runtime
             return panel.gameObject;
         }
 
-        private Button CreateButton(Transform parent, string label, float top, bool primary, UnityAction action)
+        private Button CreateButton(Transform parent, string label, float top, bool primary)
         {
-            RectTransform rect = CreateRect(label, parent, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -top - 28f), new Vector2(360f, 56f));
+            RectTransform rect = CreateRect(label, parent, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -top - 28f), new Vector2(408f, 56f));
             Image image = rect.gameObject.AddComponent<Image>();
             image.color = Color.white;
             Button button = rect.gameObject.AddComponent<Button>();
@@ -193,24 +696,25 @@ namespace ClownTaxi.Runtime
             colors.highlightedColor = primary ? new Color(1f, 0.86f, 0.42f) : new Color(0.22f, 0.27f, 0.35f);
             colors.selectedColor = colors.highlightedColor;
             colors.pressedColor = primary ? new Color(0.8f, 0.58f, 0.12f) : new Color(0.09f, 0.12f, 0.17f);
+            colors.disabledColor = new Color(0.15f, 0.19f, 0.25f);
             colors.fadeDuration = 0.1f;
             button.colors = colors;
-            button.onClick.AddListener(action);
-            RectTransform textRect = CreateRect("Label", rect, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            RectTransform textRect = CreateRect("Label", rect, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-20f, -6f));
             Text text = textRect.gameObject.AddComponent<Text>();
             text.font = font;
             text.text = label;
-            text.fontSize = 20;
+            text.fontSize = 17;
             text.fontStyle = FontStyle.Bold;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = primary ? panelColor : Color.white;
             text.raycastTarget = false;
+            text.supportRichText = false;
             return button;
         }
 
-        private void CreateText(Transform parent, string value, float top, float height, int size, Color color, FontStyle style)
+        private Text CreateText(Transform parent, string value, float top, float height, int size, Color color, FontStyle style, float width = 384f)
         {
-            RectTransform rect = CreateRect("Text", parent, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -top - height * 0.5f), new Vector2(384f, height));
+            RectTransform rect = CreateRect("Text", parent, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -top - height * 0.5f), new Vector2(width, height));
             Text text = rect.gameObject.AddComponent<Text>();
             text.font = font;
             text.text = value;
@@ -219,6 +723,8 @@ namespace ClownTaxi.Runtime
             text.color = color;
             text.alignment = TextAnchor.MiddleCenter;
             text.raycastTarget = false;
+            text.supportRichText = false;
+            return text;
         }
 
         private RectTransform CreateRect(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size)
@@ -234,6 +740,12 @@ namespace ClownTaxi.Runtime
 
         private void OnDestroy()
         {
+            for (int i = 0; i < purchaseButtons.Count; i++)
+                if (purchaseButtons[i] != null)
+                    purchaseButtons[i].onClick.RemoveListener(purchaseActions[i]);
+            foreach (UnityAction unbind in unbindActions)
+                unbind();
+            unbindActions.Clear();
             if (instance != this)
                 return;
 

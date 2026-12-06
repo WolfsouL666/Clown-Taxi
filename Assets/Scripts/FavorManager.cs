@@ -16,11 +16,9 @@ namespace ClownTaxi.Runtime
     public sealed class FavorManager : MonoBehaviour
     {
         [SerializeField, Min(0)] private int startingFavor = 0;
-        [SerializeField, Min(0)] private int favorPerDelivery = 10;
         [SerializeField] private bool showFavorHud = true;
 
         private bool initialized;
-        private GUIStyle hudStyle;
 
         public static FavorManager Instance { get; private set; }
         public int CurrentFavor { get; private set; }
@@ -96,9 +94,12 @@ namespace ClownTaxi.Runtime
                 OnTierChanged?.Invoke(newTier);
         }
 
-        public void AwardDeliveryFavor()
+        public int AwardDeliveryFavor(float rideQuality, int comfortBonus)
         {
-            AddFavor(favorPerDelivery);
+            int amount = Mathf.Max(0, Mathf.RoundToInt(UnityEngine.Random.Range(1, 3) *
+                Mathf.Clamp(rideQuality, 0f, 1.5f)) + (rideQuality > 0f ? Mathf.Max(0, comfortBonus) : 0));
+            AddFavor(amount);
+            return amount;
         }
 
         [ContextMenu("+25 Favor")]
@@ -113,30 +114,8 @@ namespace ClownTaxi.Runtime
             SetFavor(0);
         }
 
-        private void OnGUI()
-        {
-            if (!GameMenu.IsPlaying) return;
-            if (!showFavorHud || Instance != this)
-                return;
-
-            if (hudStyle == null)
-            {
-                hudStyle = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleLeft,
-                    fontSize = 16,
-                    fontStyle = FontStyle.Bold,
-                    normal = { textColor = Color.white }
-                };
-            }
-            Rect panel = new Rect(16f, 16f, 250f, 36f);
-            Color previousColor = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.8f);
-            GUI.DrawTexture(panel, Texture2D.whiteTexture);
-            GUI.color = previousColor;
-            GUI.Label(new Rect(panel.x + 12f, panel.y, panel.width - 24f, panel.height),
-                $"FAVOR: {CurrentFavor} (Tier {(int)CurrentTier})", hudStyle);
-        }
+        public bool HudVisible => isActiveAndEnabled && showFavorHud && Instance == this;
+        public float HudProgress => (float)CurrentFavor / (CurrentFavor < 25 ? 25 : CurrentFavor < 50 ? 50 : 100);
 
         private void OnDestroy()
         {

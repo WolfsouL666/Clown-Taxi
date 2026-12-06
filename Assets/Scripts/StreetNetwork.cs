@@ -179,6 +179,92 @@ namespace ClownTaxi.Runtime
             return false;
         }
 
+        public static bool TryFindSidewalkRoute(Vector3 start, Vector3 end, bool allowCrossing, float maxCrossingDistance,
+            List<Vector3> route)
+        {
+            EnsureBuilt();
+            route.Clear();
+            if (IsObstructed(start) || IsObstructed(end))
+                return false;
+            if (TrySegment(start, end))
+            {
+                route.Add(end);
+                return true;
+            }
+
+            float neighborDistance = allowCrossing ? Mathf.Max(3.1f, maxCrossingDistance + 3.1f) : 3.1f;
+            float margin = Mathf.Max(8f, Vector3.Distance(start, end) * 0.5f);
+            float minX = Mathf.Min(start.x, end.x) - margin;
+            float maxX = Mathf.Max(start.x, end.x) + margin;
+            float minZ = Mathf.Min(start.z, end.z) - margin;
+            float maxZ = Mathf.Max(start.z, end.z) + margin;
+            var parents = new Dictionary<Vector3, Vector3>();
+            var queue = new Queue<Vector3>();
+            parents.Add(start, start);
+            queue.Enqueue(start);
+            for (int scanned = 0; scanned < 2048 && queue.Count > 0; scanned++)
+            {
+                Vector3 current = queue.Dequeue();
+                Vector3 toEnd = end - current;
+                toEnd.y = 0f;
+                if (toEnd.sqrMagnitude <= neighborDistance * neighborDistance && TrySegment(current, end))
+                {
+                    route.Add(end);
+                    while (current != start)
+                    {
+                        route.Add(current);
+                        current = parents[current];
+                    }
+                    route.Reverse();
+                    return true;
+                }
+
+                int cellMinX = Mathf.FloorToInt((current.x - neighborDistance) / WaypointSpacing);
+                int cellMaxX = Mathf.FloorToInt((current.x + neighborDistance) / WaypointSpacing);
+                int cellMinZ = Mathf.FloorToInt((current.z - neighborDistance) / WaypointSpacing);
+                int cellMaxZ = Mathf.FloorToInt((current.z + neighborDistance) / WaypointSpacing);
+                for (int x = cellMinX; x <= cellMaxX; x++)
+                {
+                    for (int z = cellMinZ; z <= cellMaxZ; z++)
+                    {
+                        if (!waypointCells.TryGetValue(new Vector2Int(x, z), out List<Vector3> nearby))
+                            continue;
+                        foreach (Vector3 next in nearby)
+                        {
+                            if (parents.ContainsKey(next) || next.x < minX || next.x > maxX || next.z < minZ || next.z > maxZ)
+                                continue;
+                            Vector3 delta = next - current;
+                            delta.y = 0f;
+                            if (delta.sqrMagnitude > neighborDistance * neighborDistance)
+                                continue;
+                            if (delta.sqrMagnitude > 3.1f * 3.1f && IsWalkablePath(current, next, false, 0f))
+                                continue;
+                            if (!TrySegment(current, next))
+                                continue;
+                            parents.Add(next, current);
+                            queue.Enqueue(next);
+                        }
+                    }
+                }
+            }
+            return false;
+
+            bool TrySegment(Vector3 from, Vector3 to)
+            {
+                if (!IsWalkablePath(from, to, allowCrossing, maxCrossingDistance))
+                    return false;
+                Vector3 delta = to - from;
+                delta.y = 0f;
+                int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / PathSampleStep));
+                for (int i = 0; i <= steps; i++)
+                {
+                    if (IsObstructed(Vector3.Lerp(from, to, (float)i / steps)))
+                        return false;
+                }
+                return true;
+            }
+        }
+
         public static bool TryFindCurb(Vector3 from, float searchRadius, float standOffset, float pickupInset,
             bool allowCrossing, float maxCrossingDistance, IReadOnlyList<Vector3> reservedPickups, float reservedSpacing,
             out Vector3 curbPoint, out Vector3 pickupPoint)
@@ -188,6 +274,7 @@ namespace ClownTaxi.Runtime
             pickupPoint = from;
             float bestScore = searchRadius * searchRadius;
             bool found = false;
+            var route = new List<Vector3>();
             foreach (Collider road in roads)
             {
                 BoxCollider box = road as BoxCollider;
@@ -239,16 +326,15 @@ namespace ClownTaxi.Runtime
                         pickup.y += 0.04f;
                         if (IsReserved(pickup, reservedPickups, reservedSpacing))
                             continue;
-                        if (!IsWalkablePath(from, curb, false, 0f))
-                        {
-                            if (!allowCrossing || !IsWalkablePath(from, curb, true, maxCrossingDistance))
-                                continue;
-                            score += 25f;
-                            if (score >= bestScore)
-                                continue;
-                        }
                         if (IsObstructed(curb))
                             continue;
+                        if (!TryFindSidewalkRoute(from, curb, false, 0f, route))
+                        {
+                            score += 25f;
+                            if (score >= bestScore || !allowCrossing ||
+                                !TryFindSidewalkRoute(from, curb, true, maxCrossingDistance, route))
+                                continue;
+                        }
 
                         bestScore = score;
                         curbPoint = curb;

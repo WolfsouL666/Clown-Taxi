@@ -54,21 +54,27 @@ namespace ClownTaxi.Runtime
         private float steeringInput;
         private bool cutsceneActive;
         private bool configured;
+        private bool interiorVisibleOutside;
         private PassengerNpc boardedPassenger;
         private Vector3 passengerPickupPosition;
         private PassengerDialogue passengerDialogue;
         private NpcInteraction rideInteraction;
-        private GUIStyle dialogueStyle;
-        private readonly GUIContent rideLineContent = new GUIContent();
+        private AccidentDialogue rideAccidents;
+        private DialoguePresentation accidentTextStyle;
+        private bool interactionChatter;
         private Vector3 localVehicleCenter;
         private Vector3 localVehicleHalfExtents;
         private bool vehicleBoundsCached;
         private string pickupStatus;
         private float pickupStatusUntil;
         private float nextPickupAttemptTime;
+        private float nextCollisionPenaltyTime;
+        private string collisionStatus;
+        private float collisionStatusUntil;
 
         private Quaternion steeringWheelRestRotation = Quaternion.identity;
         private readonly List<Renderer> exteriorRenderers = new List<Renderer>();
+        private readonly List<bool> exteriorRendererStates = new List<bool>();
 
         private Transform activeViewCamera;
         private float lookBehindCurrent;
@@ -85,6 +91,16 @@ namespace ClownTaxi.Runtime
         public bool IsLookingBehind => Mathf.Abs(lookBehindCurrent) > 0.01f;
         public float Speed => speed;
         public bool HasPassenger => boardedPassenger != null;
+        public GameObject InteriorRoot => interiorRoot;
+        public float CruiseSpeed => maxSpeed * (CarShop.Instance == null ? 1f : CarShop.Instance.SpeedMultiplier);
+        public int DrivingScore { get; private set; } = 100;
+
+        public int AwardSafeDeliveryScore(int amount)
+        {
+            int previous = DrivingScore;
+            DrivingScore = Mathf.Clamp(DrivingScore + Mathf.Max(0, amount), 0, 100);
+            return DrivingScore - previous;
+        }
 
         public bool IsNearPickupPoint(Vector3 point, float radius)
         {
@@ -147,6 +163,8 @@ namespace ClownTaxi.Runtime
             if (steeringWheel != null)
                 steeringWheelRestRotation = steeringWheel.localRotation;
 
+            interiorVisibleOutside = interiorRoot != null && interiorRoot.activeSelf;
+
             CollectExteriorRenderers();
 
             SetInteriorVisible(false);
@@ -169,10 +187,12 @@ namespace ClownTaxi.Runtime
                 return;
             }
 
-            if (boardedPassenger != null && passengerDialogue != null)
-                passengerDialogue.Tick(Time.deltaTime);
-            if (boardedPassenger != null && rideInteraction != null)
+            rideAccidents?.Tick(Time.deltaTime);
+            if (boardedPassenger != null && rideInteraction != null && rideAccidents?.CurrentLine == null)
                 rideInteraction.TickRide(Time.deltaTime);
+            if (boardedPassenger != null && passengerDialogue != null &&
+                rideAccidents?.CurrentLine == null)
+                passengerDialogue.Tick(Time.deltaTime);
 
             float throttle = 0f;
             if (Keyboard.current != null)
@@ -182,8 +202,9 @@ namespace ClownTaxi.Runtime
 
             bool brakeHeld = Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
             bool changingDirection = throttle != 0f && speed * throttle < 0f;
-            float target = brakeHeld || changingDirection ? 0f : throttle >= 0f ? throttle * maxSpeed : throttle * reverseSpeed;
-            float rate = brakeHeld || changingDirection ? braking : throttle == 0f ? coastDeceleration : acceleration / Mathf.Max(0.1f, vehicleWeight);
+            float target = brakeHeld || changingDirection ? 0f : throttle >= 0f ? throttle * CruiseSpeed : throttle * reverseSpeed;
+            float accelerationBonus = CarShop.Instance == null ? 1f : CarShop.Instance.AccelerationMultiplier;
+            float rate = brakeHeld || changingDirection ? braking : throttle == 0f ? coastDeceleration : acceleration * accelerationBonus / Mathf.Max(0.1f, vehicleWeight);
             speed = Mathf.MoveTowards(speed, target, Mathf.Max(0f, rate) * Time.deltaTime);
             if (throttle == 0f && Mathf.Abs(speed) < 0.05f)
                 speed = 0f;
@@ -193,7 +214,7 @@ namespace ClownTaxi.Runtime
                 steeringTarget = (Keyboard.current.dKey.isPressed ? 1f : 0f) - (Keyboard.current.aKey.isPressed ? 1f : 0f);
 
             steeringInput = Mathf.MoveTowards(steeringInput, steeringTarget, steeringResponse / Mathf.Max(0.1f, vehicleWeight) * Time.deltaTime);
-            float speedRatio = Mathf.Clamp01(Mathf.Abs(speed) / Mathf.Max(0.1f, maxSpeed));
+            float speedRatio = Mathf.Clamp01(Mathf.Abs(speed) / Mathf.Max(0.1f, CruiseSpeed));
             float steerAngle = Mathf.Clamp(steeringInput * maxSteerAngle * (steering / 105f) * steeringWeight,
                 -45f, 45f) * Mathf.Lerp(1f, highSpeedSteering, speedRatio);
             float steeringAmount = speed / Mathf.Max(0.1f, wheelbase) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
@@ -201,6 +222,11 @@ namespace ClownTaxi.Runtime
             Quaternion nextRotation = previousRotation * Quaternion.Euler(0f, steeringAmount * Time.deltaTime, 0f);
             if (CanOccupy(nextRotation))
                 transform.rotation = nextRotation;
+            else
+            {
+                RegisterCollision();
+                speed = 0f;
+            }
             MoveWithCollision(speed * Time.deltaTime);
 
             DeliveryManager.Instance?.TryCompleteAtTaxi(transform.position);
@@ -359,23 +385,31 @@ namespace ClownTaxi.Runtime
                 return;
 
             rideInteraction = boardedPassenger.GetComponentInChildren<NpcInteraction>();
-            if (rideInteraction != null && rideInteraction.isActiveAndEnabled && rideInteraction.BeginRide())
-            {
-                passengerDialogue = null;
-                return;
-            }
-
-            rideInteraction = null;
             passengerDialogue = boardedPassenger.GetComponentInChildren<PassengerDialogue>();
-            if (passengerDialogue != null && passengerDialogue.isActiveAndEnabled)
+            if (rideInteraction != null && !rideInteraction.isActiveAndEnabled)
+                rideInteraction = null;
+            if (passengerDialogue != null && !passengerDialogue.isActiveAndEnabled)
+                passengerDialogue = null;
+            interactionChatter = rideInteraction != null && rideInteraction.BeginRide();
+            if (passengerDialogue != null && !interactionChatter)
                 passengerDialogue.BeginRide();
+            else
+                passengerDialogue?.EndRide();
+            bool useInteraction = rideInteraction != null && (passengerDialogue == null ||
+                rideInteraction.AccidentComments.HasCustomLines ||
+                (!passengerDialogue.AccidentComments.HasCustomLines && interactionChatter));
+            rideAccidents = useInteraction ? rideInteraction.AccidentComments : passengerDialogue?.AccidentComments;
+            accidentTextStyle = useInteraction ? rideInteraction.TextStyle : passengerDialogue?.TextStyle;
+            rideAccidents?.Reset();
         }
 
         private string CurrentRideLine
         {
             get
             {
-                if (passengerDialogue != null && passengerDialogue.isActiveAndEnabled)
+                if (rideAccidents?.CurrentLine != null)
+                    return rideAccidents.CurrentLine;
+                if (!interactionChatter && passengerDialogue != null && passengerDialogue.isActiveAndEnabled)
                     return passengerDialogue.CurrentLine;
                 if (rideInteraction != null && rideInteraction.isActiveAndEnabled)
                     return rideInteraction.CurrentRideLine;
@@ -385,6 +419,10 @@ namespace ClownTaxi.Runtime
 
         private void EndRideDialogue()
         {
+            rideAccidents?.Reset();
+            rideAccidents = null;
+            accidentTextStyle = null;
+            interactionChatter = false;
             if (passengerDialogue != null)
                 passengerDialogue.EndRide();
             passengerDialogue = null;
@@ -437,7 +475,7 @@ namespace ClownTaxi.Runtime
             player.SetDriving(false, driverSeat, this);
         }
 
-        public void CompletePassengerRide(Vector3 streetPosition)
+        public void CompletePassengerRide(Vector3 streetPosition, Transform arrivalBuilding = null, Transform entrance = null)
         {
             EndRideDialogue();
 
@@ -447,6 +485,8 @@ namespace ClownTaxi.Runtime
             PassengerNpc passenger = boardedPassenger;
             boardedPassenger = null;
             passenger.Disembark(streetPosition);
+            if (arrivalBuilding != null)
+                passenger.BeginBuildingArrival(arrivalBuilding, entrance);
         }
 
         public void CancelPassengerRide()
@@ -466,45 +506,19 @@ namespace ClownTaxi.Runtime
                 Instance = null;
         }
 
-        private void OnGUI()
-        {
-            if (!GameMenu.IsPlaying) return;
-            if (IsOccupied && !DayNightSystem.IsResting && !cutsceneActive &&
-                pickupStatus != null && Time.time < pickupStatusUntil)
-                GUI.Box(new Rect(Screen.width * 0.15f, Screen.height * 0.7f, Screen.width * 0.7f, 36f), pickupStatus);
-            if (!IsOccupied || cutsceneActive || DayNightSystem.IsResting || boardedPassenger == null)
-                return;
-            string rideLine = CurrentRideLine;
-            if (string.IsNullOrWhiteSpace(rideLine))
-                return;
-
-            if (dialogueStyle == null)
-            {
-                dialogueStyle = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    wordWrap = true,
-                    richText = false,
-                    normal = { textColor = Color.white }
-                };
-            }
-
-            dialogueStyle.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.03f), 16, 28);
-            float width = Mathf.Min(760f, Screen.width * 0.85f);
-            GUIContent content = rideLineContent;
-            content.text = rideLine;
-            float height = dialogueStyle.CalcHeight(content, width - 32f) + 24f;
-            Rect panel = new Rect((Screen.width - width) * 0.5f, Screen.height * 0.85f - height, width, height);
-            Color previousColor = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.8f);
-            GUI.DrawTexture(panel, Texture2D.whiteTexture);
-            GUI.color = previousColor;
-            GUI.Label(new Rect(panel.x + 16f, panel.y + 12f, width - 32f, height - 24f), content, dialogueStyle);
-        }
+        public bool HudVisible => isActiveAndEnabled && IsOccupied && !DayNightSystem.IsResting;
+        public string CollisionNotice => HudVisible && Time.time < collisionStatusUntil ? collisionStatus : null;
+        public string PickupNotice => HudVisible && !cutsceneActive && Time.time < pickupStatusUntil ? pickupStatus : null;
+        public string RideLine => HudVisible && !cutsceneActive && boardedPassenger != null ? CurrentRideLine : null;
+        public string RideSpeaker => rideInteraction != null ? rideInteraction.DisplayName : boardedPassenger != null ? boardedPassenger.name : null;
+        public bool RideAccident => rideAccidents?.CurrentLine != null;
+        public DialoguePresentation RideTextStyle => RideAccident ? accidentTextStyle :
+            interactionChatter ? rideInteraction?.TextStyle : passengerDialogue?.TextStyle;
 
         private void CollectExteriorRenderers()
         {
             exteriorRenderers.Clear();
+            exteriorRendererStates.Clear();
             Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
             foreach (Renderer renderer in renderers)
             {
@@ -521,21 +535,24 @@ namespace ClownTaxi.Runtime
                 if (passengerSeat != null && renderer.transform.IsChildOf(passengerSeat))
                     continue;
                 exteriorRenderers.Add(renderer);
+                exteriorRendererStates.Add(renderer.enabled);
             }
         }
 
         private void SetInteriorVisible(bool visible)
         {
-            if (interiorRoot != null && interiorRoot != gameObject && interiorRoot.activeSelf != visible)
-                interiorRoot.SetActive(visible);
+            bool showInterior = visible || interiorVisibleOutside;
+            if (interiorRoot != null && interiorRoot != gameObject && interiorRoot.activeSelf != showInterior)
+                interiorRoot.SetActive(showInterior);
 
             if (!hideExteriorWhileDriving)
                 return;
 
-            foreach (Renderer renderer in exteriorRenderers)
+            for (int i = 0; i < exteriorRenderers.Count; i++)
             {
+                Renderer renderer = exteriorRenderers[i];
                 if (renderer != null)
-                    renderer.enabled = !visible;
+                    renderer.enabled = !visible && exteriorRendererStates[i];
             }
         }
 
@@ -562,11 +579,34 @@ namespace ClownTaxi.Runtime
             {
                 float allowedDistance = Mathf.Clamp(closestHit - skin, 0f, Mathf.Abs(distance));
                 transform.position += direction * allowedDistance;
+                RegisterCollision();
                 speed = 0f;
                 return;
             }
 
             transform.position += direction * Mathf.Abs(distance);
+        }
+
+        private void RegisterCollision()
+        {
+            float impactSpeed = Mathf.Abs(speed);
+            if (impactSpeed < 1.5f || Time.time < nextCollisionPenaltyTime)
+                return;
+            nextCollisionPenaltyTime = Time.time + 1f;
+            float protection = CarShop.Instance == null ? 1f : CarShop.Instance.CollisionPenaltyMultiplier;
+            float severity = Mathf.Clamp01(impactSpeed / Mathf.Max(1f, CruiseSpeed));
+            int scoreLoss = Mathf.Max(1, Mathf.RoundToInt(Mathf.Lerp(2f, 10f, severity) * protection));
+            DrivingScore = Mathf.Max(0, DrivingScore - scoreLoss);
+            collisionStatus = $"Collision! -{scoreLoss} driving score";
+            if (HasPassenger)
+            {
+                int favorLoss = Mathf.Max(1, Mathf.RoundToInt(Mathf.Lerp(1f, 4f, severity) * protection));
+                FavorManager.EnsureInstance().AddFavor(-favorLoss);
+                DeliveryManager.Instance?.RecordCollision(severity, protection);
+                rideAccidents?.React(impactSpeed);
+                collisionStatus += $", -{favorLoss} favor";
+            }
+            collisionStatusUntil = Time.time + 3f;
         }
 
         private void CacheVehicleBounds()
