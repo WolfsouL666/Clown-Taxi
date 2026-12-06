@@ -107,7 +107,7 @@ Material:
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
     - _FogStrength: 100
-    - _Fog_Distance: 62.3
+    - _Fog_Distance: 58.2
     - _Fog_Strength: 1.5
     - _Fog_Weakness: 1.53
     - _GlossMapScale: 0
@@ -144,7 +144,7 @@ Material:
     - _BaseColor: {r: 0.6226415, g: 0.09280876, b: 0.09280876, a: 1}
     - _Color: {r: 0.62264144, g: 0.092808746, b: 0.092808746, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _Fog: {r: 1, g: 0.9009432, b: 0.6084906, a: 1}
+    - _Fog: {r: 0.8962264, g: 0.8256438, b: 0.7905393, a: 1}
     - _LightColor: {r: 1, g: 1, b: 1, a: 1}
     - _MidToneColor: {r: 0.57985365, g: 1, b: 0.3726415, a: 1}
     - _RimLight: {r: 0, g: 1, b: 0.06818807, a: 1}
