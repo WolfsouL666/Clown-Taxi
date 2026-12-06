@@ -20,14 +20,23 @@ namespace ClownTaxi.Runtime
         [SerializeField] private Transform driverSeat;
         [SerializeField] private Transform cameraSeat;
         [SerializeField] private Transform exitPoint;
+        [SerializeField] private Transform passengerSeat;
 
+        [Header("==== ANIM OBJECTS ====")]  //Eilaf added
+        [SerializeField] public GameObject RearWindow;
+        [SerializeField] public GameObject CarUI;
+        [SerializeField] public GameObject CanvasCarUI;
+
+        private Animator rearWindowAnim; //Eilaf added
 
         private FirstPersonPlayer occupant;
         private float speed;
         private float steeringInput;
         private bool cutsceneActive;
-        private Transform passengerSeat;
+        private bool configured;
         private PassengerNpc boardedPassenger;
+        private PassengerDialogue passengerDialogue;
+        private GUIStyle dialogueStyle;
         private Vector3 localVehicleCenter;
         private Vector3 localVehicleHalfExtents;
         private bool vehicleBoundsCached;
@@ -39,8 +48,17 @@ namespace ClownTaxi.Runtime
         public Transform PassengerSeat => passengerSeat;
         public bool CutsceneActive => cutsceneActive;
 
+        private void Awake()
+        {
+            rearWindowAnim = RearWindow.GetComponent<Animator>();
+            Configure();
+        }
+
         public void Configure()
         {
+            if (configured)
+                return;
+            configured = true;
             Instance = this;
 
             if (driverSeat == null)
@@ -74,6 +92,7 @@ namespace ClownTaxi.Runtime
 
         private void Update()
         {
+            if (!GameMenu.IsPlaying) return;
             if (occupant == null)
                 return;
 
@@ -83,6 +102,9 @@ namespace ClownTaxi.Runtime
                 steeringInput = 0f;
                 return;
             }
+
+            if (boardedPassenger != null && passengerDialogue != null)
+                passengerDialogue.Tick(Time.deltaTime);
 
             float throttle = 0f;
             if (Keyboard.current != null)
@@ -109,6 +131,11 @@ namespace ClownTaxi.Runtime
             MoveWithCollision(speed * Time.deltaTime);
 
             DeliveryManager.Instance?.TryCompleteAtTaxi(transform.position);
+
+            if (Keyboard.current.qKey.isPressed) //Eilaf
+            {
+                rearWindowAnim.SetTrigger("Close_open");
+            }
         }
 
         public void TryEnter(FirstPersonPlayer player)
@@ -142,10 +169,18 @@ namespace ClownTaxi.Runtime
         private void EndPickupCutscene()
         {
             cutsceneActive = false;
+            if (boardedPassenger == null)
+                return;
+
+            passengerDialogue = boardedPassenger.GetComponentInChildren<PassengerDialogue>();
+            if (passengerDialogue != null && passengerDialogue.isActiveAndEnabled)
+                passengerDialogue.BeginRide();
         }
 
         private void Enter(FirstPersonPlayer player)
         {
+            CarUI.SetActive(true);
+            CanvasCarUI.SetActive(true);
             occupant = player;
             player.SetDriving(true, driverSeat, this);
             Debug.Log($"[TaxiController] Player is now driving");
@@ -159,6 +194,8 @@ namespace ClownTaxi.Runtime
 
         private void Exit()
         {
+            CarUI.SetActive(false);
+            CanvasCarUI.SetActive(false);
             Debug.Log($"[TaxiController] Player exiting taxi");
             FirstPersonPlayer player = occupant;
             occupant = null;
@@ -170,12 +207,53 @@ namespace ClownTaxi.Runtime
 
         public void CompletePassengerRide(Vector3 streetPosition)
         {
+            if (passengerDialogue != null)
+                passengerDialogue.EndRide();
+            passengerDialogue = null;
+
             if (boardedPassenger == null)
                 return;
 
             PassengerNpc passenger = boardedPassenger;
             boardedPassenger = null;
             passenger.Disembark(streetPosition);
+        }
+
+        private void OnDisable()
+        {
+            if (passengerDialogue != null)
+                passengerDialogue.EndRide();
+            passengerDialogue = null;
+        }
+
+        private void OnGUI()
+        {
+            if (!GameMenu.IsPlaying) return;
+            if (!IsOccupied || cutsceneActive || boardedPassenger == null || passengerDialogue == null ||
+                !passengerDialogue.isActiveAndEnabled || string.IsNullOrWhiteSpace(passengerDialogue.CurrentLine))
+                return;
+
+            if (dialogueStyle == null)
+            {
+                dialogueStyle = new GUIStyle(GUI.skin.label)
+                {
+                    alignment = TextAnchor.MiddleCenter,
+                    wordWrap = true,
+                    richText = false,
+                    normal = { textColor = Color.white }
+                };
+            }
+
+            dialogueStyle.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.03f), 16, 28);
+            float width = Mathf.Min(760f, Screen.width * 0.85f);
+            GUIContent content = new GUIContent(passengerDialogue.CurrentLine);
+            float height = dialogueStyle.CalcHeight(content, width - 32f) + 24f;
+            Rect panel = new Rect((Screen.width - width) * 0.5f, Screen.height * 0.85f - height, width, height);
+            Color previousColor = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.8f);
+            GUI.DrawTexture(panel, Texture2D.whiteTexture);
+            GUI.color = previousColor;
+            GUI.Label(new Rect(panel.x + 16f, panel.y + 12f, width - 32f, height - 24f), content, dialogueStyle);
         }
 
         private void MoveWithCollision(float distance)
