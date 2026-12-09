@@ -107,9 +107,9 @@ Material:
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
     - _FogStrength: 100
-    - _Fog_Distance: 194
+    - _Fog_Distance: 75.1
     - _Fog_Strength: 1.5
-    - _Fog_Weakness: 1.44
+    - _Fog_Weakness: 1.343
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -133,7 +133,7 @@ Material:
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
-    - _Texture_Opacity: 0.5
+    - _Texture_Opacity: 1
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZTest: 4
@@ -144,14 +144,14 @@ Material:
     - _BaseColor: {r: 0.6104427, g: 0.7433963, b: 0.52037734, a: 1}
     - _Color: {r: 0.6104427, g: 0.7433963, b: 0.5203773, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _Fog: {r: 1, g: 0.8609865, b: 0, a: 1}
-    - _LightColor: {r: 1, g: 0.91725296, b: 0.6745283, a: 1}
-    - _MidToneColor: {r: 0.3537736, g: 0.5131802, b: 1, a: 1}
-    - _RimLight: {r: 0.5990566, g: 0.9612626, b: 1, a: 1}
+    - _Fog: {r: 1, g: 0.75347257, b: 0, a: 1}
+    - _LightColor: {r: 0.99230224, g: 1, b: 0.7877358, a: 1}
+    - _MidToneColor: {r: 1, g: 0.4009434, b: 0.4009434, a: 1}
+    - _RimLight: {r: 0.368325, g: 0.8396226, b: 0.42311436, a: 1}
     - _Saturation: {r: 0.5773585, g: 0.5773585, b: 0.5773585, a: 1}
-    - _ShadeColor: {r: 0.17661981, g: 0.37407205, b: 0.46226418, a: 1}
+    - _ShadeColor: {r: 0, g: 0.4413116, b: 1, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _Tint: {r: 0.9009434, g: 1, b: 1, a: 1}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3675110787166704134

@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Color3 2
+  m_Name: Color9 4
   m_Shader: {fileID: -6465566751694194690, guid: d1e94d915be62a944913210ade7f5a7e, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -73,7 +73,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Texture:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 1807d3c9456da7e4f944fda5b3b9eddb, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -107,9 +107,9 @@ Material:
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
     - _FogStrength: 100
-    - _Fog_Distance: 250
+    - _Fog_Distance: 75.1
     - _Fog_Strength: 1.5
-    - _Fog_Weakness: 1.55
+    - _Fog_Weakness: 1.343
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -127,7 +127,7 @@ Material:
     - _ScreenSpaceReflectionsContributeTransparent: 1
     - _Shades: 0.49
     - _Shine: 0.868
-    - _Smoothness: 0.5
+    - _Smoothness: 0.25
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 0
     - _SrcBlend: 1
@@ -141,17 +141,17 @@ Material:
     - _ZWriteControl: 0
     - _multiply: 0
     m_Colors:
-    - _BaseColor: {r: 0.28655744, g: 0.7213663, b: 0.90943396, a: 1}
-    - _Color: {r: 0.2865574, g: 0.7213663, b: 0.90943396, a: 1}
+    - _BaseColor: {r: 0.6104427, g: 0.7433963, b: 0.52037734, a: 1}
+    - _Color: {r: 0.6104427, g: 0.7433963, b: 0.5203773, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _Fog: {r: 1, g: 0.66467077, b: 0.16509432, a: 1}
-    - _LightColor: {r: 0.9882877, g: 1, b: 0, a: 1}
-    - _MidToneColor: {r: 0.4292453, g: 1, b: 0.9374969, a: 1}
-    - _RimLight: {r: 0.6745283, g: 1, b: 0.9730416, a: 1}
+    - _Fog: {r: 1, g: 0.75347257, b: 0, a: 1}
+    - _LightColor: {r: 0.99230224, g: 1, b: 0.7877358, a: 1}
+    - _MidToneColor: {r: 1, g: 0.4009434, b: 0.4009434, a: 1}
+    - _RimLight: {r: 0.368325, g: 0.8396226, b: 0.42311436, a: 1}
     - _Saturation: {r: 0.5773585, g: 0.5773585, b: 0.5773585, a: 1}
-    - _ShadeColor: {r: 1, g: 0.8432142, b: 0.4669811, a: 1}
+    - _ShadeColor: {r: 0, g: 0.4413116, b: 1, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _Tint: {r: 0.8537736, g: 1, b: 0.9810766, a: 1}
+    - _Tint: {r: 0.5284354, g: 0.8962264, b: 0.8962264, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3675110787166704134

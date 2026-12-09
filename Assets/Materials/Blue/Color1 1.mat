@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Color4
+  m_Name: Color1 1
   m_Shader: {fileID: -6465566751694194690, guid: d1e94d915be62a944913210ade7f5a7e, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -73,7 +73,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Texture:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 76fb587307c6d4e418848cf5c1a8a0ce, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -107,9 +107,9 @@ Material:
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
     - _FogStrength: 100
-    - _Fog_Distance: 250
+    - _Fog_Distance: 75.1
     - _Fog_Strength: 1.5
-    - _Fog_Weakness: 1.55
+    - _Fog_Weakness: 1.343
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -141,17 +141,17 @@ Material:
     - _ZWriteControl: 0
     - _multiply: 0
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.79864967, b: 0.0056602955, a: 1}
-    - _Color: {r: 1, g: 0.79864967, b: 0.0056602955, a: 1}
+    - _BaseColor: {r: 1, g: 1, b: 0.6245283, a: 1}
+    - _Color: {r: 1, g: 1, b: 0.6245283, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _Fog: {r: 1, g: 0.66467077, b: 0.16509432, a: 1}
-    - _LightColor: {r: 0.9882877, g: 1, b: 0, a: 1}
-    - _MidToneColor: {r: 0.4292453, g: 1, b: 0.9374969, a: 1}
-    - _RimLight: {r: 0.6745283, g: 1, b: 0.9730416, a: 1}
+    - _Fog: {r: 1, g: 0.75347257, b: 0, a: 1}
+    - _LightColor: {r: 0.99230224, g: 1, b: 0.7877358, a: 1}
+    - _MidToneColor: {r: 1, g: 0.4009434, b: 0.4009434, a: 1}
+    - _RimLight: {r: 0.368325, g: 0.8396226, b: 0.42311436, a: 1}
     - _Saturation: {r: 0.5773585, g: 0.5773585, b: 0.5773585, a: 1}
-    - _ShadeColor: {r: 1, g: 0.8432142, b: 0.4669811, a: 1}
+    - _ShadeColor: {r: 0, g: 0.4413116, b: 1, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _Tint: {r: 1, g: 0.8, b: 0.003921569, a: 1}
+    - _Tint: {r: 0.9245283, g: 0.9245283, b: 0.9245283, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3675110787166704134
