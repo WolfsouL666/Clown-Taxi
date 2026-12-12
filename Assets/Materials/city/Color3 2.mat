@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Color3 2
+  m_Shader: {fileID: -6465566751694194690, guid: d1e94d915be62a944913210ade7f5a7e, type: 3}
+  m_Parent: {fileID: 2100000, guid: 2ee752ba12840a642a5955cd0d7af1cc, type: 2}
+  m_ModifiedSerializedProperties: 16
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2000
+  stringTagMap: {}
+  disabledShaderPasses:
+  - MOTIONVECTORS
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Fog_Distance: 75.1
+    - _Fog_Weakness: 1.343
+    - _Shader_Opacity: 0.1
+    - _Shades: 0.49
+    - _Shine: 0.868
+    - _Texture_Opacity: 1
+    m_Colors:
+    - _BaseColor: {r: 0.28655744, g: 0.7213663, b: 0.90943396, a: 1}
+    - _Color: {r: 0.2865574, g: 0.7213663, b: 0.90943396, a: 1}
+    - _Fog: {r: 1, g: 0.75347257, b: 0, a: 1}
+    - _LightColor: {r: 0.99230224, g: 1, b: 0.7877358, a: 1}
+    - _MidToneColor: {r: 1, g: 0.4009434, b: 0.4009434, a: 1}
+    - _RimLight: {r: 0.368325, g: 0.8396226, b: 0.42311436, a: 1}
+    - _ShadeColor: {r: 0.6604664, g: 0.74836224, b: 0.7735849, a: 1}
+    - _Tint: {r: 0.5707547, g: 1, b: 0.9224255, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!114 &3675110787166704134
+MonoBehaviour:
+  m_ObjectHideFlags: 11
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
+  version: 10
