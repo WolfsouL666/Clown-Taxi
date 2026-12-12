@@ -50,6 +50,9 @@
         },
         {
             "m_Id": "df065ef548cd4c89b3c050de17b957b9"
+        },
+        {
+            "m_Id": "6a727b90625e4b46b09bf4f9a8aac5d9"
         }
     ],
     "m_Keywords": [],
@@ -287,6 +290,9 @@
         },
         {
             "m_Id": "2297c77f13d04be480f7c7a59c4ccb37"
+        },
+        {
+            "m_Id": "ba486f38b3f14376bcfecd95c1385a67"
         }
     ],
     "m_GroupDatas": [
@@ -333,7 +339,7 @@
                 "m_Node": {
                     "m_Id": "1b8ef798697647dba177dc83a2b7cf27"
                 },
-                "m_SlotId": 1
+                "m_SlotId": 0
             }
         },
         {
@@ -669,7 +675,7 @@
                 "m_Node": {
                     "m_Id": "1b8ef798697647dba177dc83a2b7cf27"
                 },
-                "m_SlotId": 0
+                "m_SlotId": 1
             }
         },
         {
@@ -950,6 +956,20 @@
                     "m_Id": "fd258e0bca3a48618a64f880f7b69b6a"
                 },
                 "m_SlotId": 2
+            }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
+                    "m_Id": "ba486f38b3f14376bcfecd95c1385a67"
+                },
+                "m_SlotId": 0
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "1b8ef798697647dba177dc83a2b7cf27"
+                },
+                "m_SlotId": 3
             }
         },
         {
@@ -2193,7 +2213,7 @@
     "m_CustomColors": {
         "m_SerializableColors": []
     },
-    "m_BlendMode": 16
+    "m_BlendMode": 18
 }
 
 {
@@ -3711,8 +3731,8 @@
     "m_ObjectId": "446254f647cc41129e5a0b0734014587",
     "m_Title": "position constrast",
     "m_Position": {
-        "x": -1873.0,
-        "y": -323.9999694824219
+        "x": -1873.000244140625,
+        "y": -324.0000915527344
     }
 }
 
@@ -3811,7 +3831,7 @@
     "m_ObjectId": "4814640686d04b75833b974e33bc3b13",
     "m_Title": "Shade Colors",
     "m_Position": {
-        "x": -1260.0,
+        "x": -1260.000244140625,
         "y": 1263.0001220703125
     }
 }
@@ -4630,6 +4650,51 @@
         "m_SerializableColors": []
     },
     "m_Space": 2
+}
+
+{
+    "m_SGVersion": 1,
+    "m_Type": "UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty",
+    "m_ObjectId": "6a727b90625e4b46b09bf4f9a8aac5d9",
+    "m_Guid": {
+        "m_GuidSerialized": "a32738a8-0b73-438a-a9cf-49b1ad77b918"
+    },
+    "promotedFromAssetID": "",
+    "promotedFromCategoryName": "",
+    "promotedOrdering": -1,
+    "m_Name": "Shader Opacity",
+    "m_DefaultRefNameVersion": 1,
+    "m_RefNameGeneratedByDisplayName": "Shader Opacity",
+    "m_DefaultReferenceName": "_Shader_Opacity",
+    "m_OverrideReferenceName": "",
+    "m_GeneratePropertyBlock": true,
+    "m_UseCustomSlotLabel": false,
+    "m_CustomSlotLabel": "",
+    "m_DismissedVersion": 0,
+    "m_Precision": 0,
+    "overrideHLSLDeclaration": false,
+    "hlslDeclarationOverride": 0,
+    "hideConnector": false,
+    "m_Hidden": false,
+    "m_PerRendererData": false,
+    "m_customAttributes": [],
+    "m_Value": 1.0,
+    "m_FloatType": 0,
+    "m_LiteralFloatMode": false,
+    "m_RangeValues": {
+        "x": 0.0,
+        "y": 1.0
+    },
+    "m_SliderType": 0,
+    "m_SliderPower": 3.0,
+    "m_EnumType": 0,
+    "m_CSharpEnumString": "",
+    "m_EnumNames": [
+        "Default"
+    ],
+    "m_EnumValues": [
+        0
+    ]
 }
 
 {
@@ -5659,7 +5724,7 @@
     "m_ShaderOutputName": "Opacity",
     "m_StageCapability": 3,
     "m_CustomBinding": "",
-    "m_Value": 1.0,
+    "m_Value": 0.0,
     "m_DefaultValue": 1.0,
     "m_Labels": [],
     "m_LiteralMode": false
@@ -6975,6 +7040,24 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
+    "m_ObjectId": "a5734669e873493787719179aa91d895",
+    "m_Id": 0,
+    "m_DisplayName": "Shader Opacity",
+    "m_SlotType": 1,
+    "m_Hidden": false,
+    "m_HideConnector": false,
+    "m_ShaderOutputName": "Out",
+    "m_StageCapability": 3,
+    "m_CustomBinding": "",
+    "m_Value": 0.0,
+    "m_DefaultValue": 0.0,
+    "m_Labels": [],
+    "m_LiteralMode": false
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.ColorRGBMaterialSlot",
     "m_ObjectId": "a5befcec8c74411681a9d54d40481cbd",
     "m_Id": 1,
@@ -7272,8 +7355,8 @@
     "m_ObjectId": "af4936b0166d4645adac20faed0a2d17",
     "m_Title": "Rim Light",
     "m_Position": {
-        "x": -650.0000610351563,
-        "y": 884.0001831054688
+        "x": -649.9998168945313,
+        "y": 884.0000610351563
     }
 }
 
@@ -7564,6 +7647,42 @@
         "w": 0.0
     },
     "m_LiteralMode": false
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
+    "m_ObjectId": "ba486f38b3f14376bcfecd95c1385a67",
+    "m_Group": {
+        "m_Id": ""
+    },
+    "m_Name": "Property",
+    "m_DrawState": {
+        "m_Expanded": true,
+        "m_Position": {
+            "serializedVersion": "2",
+            "x": -635.0,
+            "y": 555.0,
+            "width": 156.0,
+            "height": 34.0
+        }
+    },
+    "m_Slots": [
+        {
+            "m_Id": "a5734669e873493787719179aa91d895"
+        }
+    ],
+    "synonyms": [],
+    "m_Precision": 0,
+    "m_PreviewExpanded": true,
+    "m_DismissedVersion": 0,
+    "m_PreviewMode": 0,
+    "m_CustomColors": {
+        "m_SerializableColors": []
+    },
+    "m_Property": {
+        "m_Id": "6a727b90625e4b46b09bf4f9a8aac5d9"
+    }
 }
 
 {
@@ -8323,7 +8442,7 @@
     "m_Title": "TOONSHADER",
     "m_Position": {
         "x": -3020.000244140625,
-        "y": 262.0000305175781
+        "y": 261.9999084472656
     }
 }
 
@@ -8726,6 +8845,9 @@
     "m_ChildObjectList": [
         {
             "m_Id": "1cd8231fa55f47ad85e5e18d16e1e0d7"
+        },
+        {
+            "m_Id": "6a727b90625e4b46b09bf4f9a8aac5d9"
         },
         {
             "m_Id": "f9b2bbc5abfd4b2a85f13c69a0054af8"
@@ -9202,7 +9324,7 @@
     "m_Title": "New Group",
     "m_Position": {
         "x": -2621.0,
-        "y": -324.9999694824219
+        "y": -325.0000915527344
     }
 }
 

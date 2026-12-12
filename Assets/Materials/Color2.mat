@@ -125,6 +125,7 @@ Material:
     - _Saturation: 0
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
+    - _Shader_Opacity: 0.25
     - _Shades: 0.49
     - _Shine: 0.868
     - _Smoothness: 0.5

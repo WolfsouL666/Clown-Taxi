@@ -3,7 +3,12 @@ guid: 388303e0e18b9f246bc44ec4e9249e5e
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Alley_Foliage
+    second: {fileID: 2100000, guid: 84f958b8df20d8e45aced47329fc09ec, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
