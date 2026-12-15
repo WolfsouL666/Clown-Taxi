@@ -8568,21 +8568,18 @@ MonoBehaviour:
   optionsPanel: {fileID: 335646365}
   shopPanel: {fileID: 1485400317}
   shopBalance: {fileID: 0}
-  leaveShopButton: {fileID: 0}
-  shopRowTemplate: {fileID: 0}
-  emptyShopMessage: {fileID: 0}
+  leaveShopButton: {fileID: 1307231299}
+  shopRowTemplate: {fileID: 1754924938}
+  emptyShopMessage: {fileID: 134232686}
   authoredShopRows:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  shopContent: {fileID: 0}
-  shopScroll: {fileID: 0}
+  - {fileID: 834331014}
+  - {fileID: 440374486}
+  - {fileID: 1069454334}
+  - {fileID: 393072126}
+  - {fileID: 1999253948}
+  - {fileID: 1914826597}
+  shopContent: {fileID: 2043440334}
+  shopScroll: {fileID: 1240239265}
   startButton: {fileID: 559408087}
   mainOptionsButton: {fileID: 1630545338}
   mainQuitButton: {fileID: 899568450}
@@ -64256,7 +64253,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7a6cbd90c8e4f5bb42dc093af2eb752, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.GameMenuShopRow
-  item: {fileID: 440375381257026354, guid: f744e2d9165aee14fb0bf298f415bd78, type: 3}
+  item: {fileID: 8096831978147284549, guid: a3ecfe0eaa321554c883b3084b8013ac, type: 3}
   itemName: {fileID: 1742316380}
   itemDescription: {fileID: 1120315570}
   purchaseButton: {fileID: 1820874661}
@@ -119205,7 +119202,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
-  m_HorizontalFit: 3
+  m_HorizontalFit: 2
   m_VerticalFit: 2
 --- !u!1001 &2043912873
 PrefabInstance:
