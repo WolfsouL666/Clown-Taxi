@@ -26,6 +26,7 @@ namespace ClownTaxi.Runtime
         private static int comfortBonus;
         private static float collisionPenaltyMultiplier = 1f;
         private static float rideQualityBonus;
+        private static int favorPoints; //eilaf added
         private readonly List<GameObject> interiorVisuals = new List<GameObject>();
         private TaxiController taxi;
         private bool visitUsed;
@@ -50,6 +51,7 @@ namespace ClownTaxi.Runtime
             }
         }
         public IReadOnlyList<ShopItem> Catalog => catalog;
+        public int FavorPoints => favorPoints; //eilaf added
         public float SpeedMultiplier => speedMultiplier;
         public float AccelerationMultiplier => accelerationMultiplier;
         public int ComfortBonus => comfortBonus;
@@ -184,6 +186,8 @@ namespace ClownTaxi.Runtime
             comfortBonus += item.ComfortBonus;
             collisionPenaltyMultiplier *= item.CollisionPenaltyMultiplier;
             rideQualityBonus += item.RideQualityBonus;
+            //favorPoints += item.FavorPoints; //eilaf added
+
             GameObject visual = item.Install(taxi);
             if (visual != null)
                 interiorVisuals.Add(visual);

@@ -25,6 +25,12 @@ namespace ClownTaxi.Runtime
         [SerializeField] private int comfortBonus;
         [SerializeField, Min(0f)] private float collisionPenaltyMultiplier = 1f;
         [SerializeField] private float rideQualityBonus;
+
+        [SerializeField] private int FavorPoints = 1; //eilaf added
+        //[SerializeField, Min(0f)] private float Energypoints = 0f; //eilaf added
+        [SerializeField] private FavorManager favor; //eilaf added
+        //adding energy here
+
         [Header("Installation")]
         [SerializeField] private InstallationAnchor installationAnchor = InstallationAnchor.Interior;
         [SerializeField] private Vector3 localPosition;
@@ -32,6 +38,7 @@ namespace ClownTaxi.Runtime
         [SerializeField] private Vector3 localScale = Vector3.one;
 
         public string DisplayName => displayName;
+        public int FavorAddition => FavorPoints; // eilaf added
         public string Description => description;
         public decimal Price => float.IsNaN(price) || float.IsInfinity(price) ? 0m : decimal.Round((decimal)Mathf.Clamp(price, 0f, 1e12f), 2);
         public float SpeedMultiplier => speedMultiplier;

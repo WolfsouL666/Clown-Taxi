@@ -70,6 +70,9 @@ namespace ClownTaxi.Runtime
             TaxiController taxi = TaxiController.Instance;
             DeliveryManager delivery = DeliveryManager.Instance;
             CarShop shop = GameMenu.IsPlaying ? CarShop.Instance : null;
+            //
+            //
+            //
             NpcInteraction conversation = player != null ? player.ActiveConversation : null;
             if (conversation == null)
                 foreach (NpcInteraction npc in NpcInteraction.Active)

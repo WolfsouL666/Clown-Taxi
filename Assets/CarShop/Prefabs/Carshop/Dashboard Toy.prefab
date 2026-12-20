@@ -416,6 +416,9 @@ MonoBehaviour:
   comfortBonus: 0
   collisionPenaltyMultiplier: 1
   rideQualityBonus: 0
+  FavorPoints: 3
+  Energypoints: 0
+  favor: {fileID: 0}
   installationAnchor: 4
   localPosition: {x: 0.43, y: 0.035, z: -0.035}
   localEulerAngles: {x: 0, y: 0, z: 0}

@@ -107,9 +107,9 @@ Material:
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
     - _FogStrength: 100
-    - _Fog_Distance: 75.1
+    - _Fog_Distance: 40
     - _Fog_Strength: 1.5
-    - _Fog_Weakness: 1.343
+    - _Fog_Weakness: 0
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -131,6 +131,7 @@ Material:
     - _Smoothness: 0.25
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 0
+    - _Specular_Thingy: 0
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0

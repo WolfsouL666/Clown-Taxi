@@ -131,6 +131,7 @@ Material:
     - _Smoothness: 0.25
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 0
+    - _Specular_Thingy: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
