@@ -274,7 +274,7 @@ namespace ClownTaxi.Runtime
 
         public bool EnsureShopHierarchy()
         {
-            bool changed = ResolveShopReferences();
+            bool changed = false;
             if (shopPanel == null && layoutRoot != null)
             {
                 font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -283,8 +283,6 @@ namespace ClownTaxi.Runtime
             }
             if (shopContent == null)
                 return changed;
-            changed |= authoredShopRows.RemoveAll(row => row == null || row == shopRowTemplate ||
-                !row.transform.IsChildOf(shopContent)) > 0;
             foreach (GameMenuShopRow row in shopContent.GetComponentsInChildren<GameMenuShopRow>(true))
             {
                 if (row == shopRowTemplate || authoredShopRows.Contains(row) || runtimeShopRows.Contains(row))
@@ -307,80 +305,6 @@ namespace ClownTaxi.Runtime
                         authoredShopRows.Add(row);
                         changed = true;
                     }
-            return changed;
-        }
-
-        private bool ResolveShopReferences()
-        {
-            bool changed = false;
-            if (shopPanel == null)
-            {
-                Transform root = layoutRoot != null ? layoutRoot : transform;
-                foreach (RectTransform candidate in root.GetComponentsInChildren<RectTransform>(true))
-                {
-                    if (candidate.name != "Car Shop")
-                        continue;
-                    shopPanel = candidate.gameObject;
-                    changed = true;
-                    break;
-                }
-            }
-            if (shopPanel == null)
-                return changed;
-            if (shopScroll == null)
-            {
-                shopScroll = shopPanel.GetComponentInChildren<ScrollRect>(true);
-                changed |= shopScroll != null;
-            }
-            if (shopContent == null && shopScroll != null)
-            {
-                shopContent = shopScroll.content;
-                changed |= shopContent != null;
-            }
-            if (shopRowTemplate == null)
-            {
-                Transform root = shopPanel.transform.parent != null ? shopPanel.transform.parent : shopPanel.transform;
-                foreach (GameMenuShopRow candidate in root.GetComponentsInChildren<GameMenuShopRow>(true))
-                {
-                    if (candidate.Item != null || candidate.name != "Shop Row Template" ||
-                        (!candidate.transform.IsChildOf(shopPanel.transform) && candidate.transform.parent != root))
-                        continue;
-                    shopRowTemplate = candidate;
-                    changed = true;
-                    break;
-                }
-            }
-            if (leaveShopButton == null)
-            {
-                foreach (Button candidate in shopPanel.GetComponentsInChildren<Button>(true))
-                {
-                    if (candidate.GetComponentInParent<GameMenuShopRow>() != null || candidate.name != "Leave Shop / ESC")
-                        continue;
-                    leaveShopButton = candidate;
-                    changed = true;
-                    break;
-                }
-            }
-            foreach (Text text in shopPanel.GetComponentsInChildren<Text>(true))
-            {
-                if (text.GetComponentInParent<GameMenuShopRow>() != null)
-                    continue;
-                if (emptyShopMessage == null && text.text.StartsWith("NO UPGRADES IN STOCK"))
-                {
-                    emptyShopMessage = text.gameObject;
-                    changed = true;
-                }
-                if (shopBalance == null && text.text.StartsWith("AVAILABLE BALANCE"))
-                {
-                    shopBalance = text;
-                    changed = true;
-                }
-                if (shopFeedback == null && text.text.StartsWith("Choose an upgrade."))
-                {
-                    shopFeedback = text;
-                    changed = true;
-                }
-            }
             return changed;
         }
 
@@ -673,10 +597,7 @@ namespace ClownTaxi.Runtime
             if (shopScroll != null)
             {
                 shopScroll.StopMovement();
-                if (shopScroll.horizontal)
-                    shopScroll.horizontalNormalizedPosition = 0f;
-                if (shopScroll.vertical)
-                    shopScroll.verticalNormalizedPosition = 1f;
+                shopScroll.verticalNormalizedPosition = 1f;
             }
             lastShopSelection = null;
             if (shopFeedback != null)
@@ -723,27 +644,18 @@ namespace ClownTaxi.Runtime
             if (selectedRow == null)
                 return;
             RectTransform row = selectedRow.transform as RectTransform;
-            RectTransform viewport = shopScroll.viewport;
-            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, row);
-            Rect visible = viewport.rect;
-            Vector2 offset = Vector2.zero;
-            if (shopScroll.horizontal)
-            {
-                if (bounds.size.x > visible.width || bounds.min.x < visible.xMin)
-                    offset.x = visible.xMin - bounds.min.x;
-                else if (bounds.max.x > visible.xMax)
-                    offset.x = visible.xMax - bounds.max.x;
-            }
-            if (shopScroll.vertical)
-            {
-                if (bounds.size.y > visible.height || bounds.max.y > visible.yMax)
-                    offset.y = visible.yMax - bounds.max.y;
-                else if (bounds.min.y < visible.yMin)
-                    offset.y = visible.yMin - bounds.min.y;
-            }
+            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(shopContent, row);
+            float top = shopContent.rect.yMax - bounds.max.y;
+            float bottom = shopContent.rect.yMax - bounds.min.y;
+            float visibleTop = shopContent.anchoredPosition.y;
+            float viewportHeight = shopScroll.viewport.rect.height;
+            float target = visibleTop;
+            if (top < visibleTop)
+                target = top;
+            else if (bottom > visibleTop + viewportHeight)
+                target = row.rect.height > viewportHeight ? top : bottom - viewportHeight;
             shopScroll.StopMovement();
-            Vector3 movement = shopContent.parent.InverseTransformVector(viewport.TransformVector(offset));
-            shopContent.anchoredPosition += new Vector2(movement.x, movement.y);
+            shopContent.anchoredPosition = new Vector2(0f, Mathf.Clamp(target, 0f, Mathf.Max(0f, shopContent.rect.height - viewportHeight)));
         }
 
         private GameObject CreatePanel(string panelName, Transform parent, string title, string caption, string subtitle)
