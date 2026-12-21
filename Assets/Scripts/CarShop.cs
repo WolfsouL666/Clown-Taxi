@@ -6,10 +6,13 @@ namespace ClownTaxi.Runtime
     [DisallowMultipleComponent]
     [AddComponentMenu("Clown Taxi/Car Shop")]
     [DefaultExecutionOrder(200)]
-    public sealed class CarShop : MonoBehaviour
+    public class CarShop : MonoBehaviour
     {
         [SerializeField] private List<ShopItem> catalog = new List<ShopItem>();
         [SerializeField, HideInInspector] private bool catalogInitialized;
+        [SerializeField, HideInInspector] private bool useHierarchyCatalog;
+        [SerializeField] private Transform itemsRoot;
+        [SerializeField] private ShopMenuView menuView;
         [Header("Shop Entrance")]
         [SerializeField] private Collider entranceCollider;
         [SerializeField] private bool openOnContact = true;
@@ -26,7 +29,8 @@ namespace ClownTaxi.Runtime
         private static int comfortBonus;
         private static float collisionPenaltyMultiplier = 1f;
         private static float rideQualityBonus;
-        private static int favorPoints; //eilaf added
+        private static int favorPoints;
+        private readonly List<ShopItem> hierarchyCatalog = new List<ShopItem>();
         private readonly List<GameObject> interiorVisuals = new List<GameObject>();
         private TaxiController taxi;
         private bool visitUsed;
@@ -50,8 +54,46 @@ namespace ClownTaxi.Runtime
                 return instance;
             }
         }
-        public IReadOnlyList<ShopItem> Catalog => catalog;
-        public int FavorPoints => favorPoints; //eilaf added
+        public IReadOnlyList<ShopItem> Catalog
+        {
+            get
+            {
+                if (!useHierarchyCatalog)
+                    return catalog;
+                hierarchyCatalog.Clear();
+                foreach (ShopItem item in catalog)
+                    if (item != null && !hierarchyCatalog.Contains(item))
+                        hierarchyCatalog.Add(item);
+                if (itemsRoot != null)
+                {
+                    foreach (ShopItem item in itemsRoot.GetComponentsInChildren<ShopItem>())
+                        if (item.isActiveAndEnabled && item.GetComponentInParent<CarShop>() == this &&
+                            !hierarchyCatalog.Contains(item))
+                            hierarchyCatalog.Add(item);
+                }
+                return hierarchyCatalog;
+            }
+        }
+        public bool UsesHierarchyCatalog => useHierarchyCatalog;
+        public Transform ItemsRoot => itemsRoot;
+        public ShopMenuView MenuView => menuView;
+        public Collider EntranceCollider => entranceCollider;
+
+        protected void InitializeEmptyShop()
+        {
+            useHierarchyCatalog = true;
+            catalogInitialized = true;
+        }
+
+        public void ConfigureHierarchy(Transform items, ShopMenuView view)
+        {
+            InitializeEmptyShop();
+            itemsRoot = items;
+            menuView = view;
+            if (entranceCollider == null)
+                entranceCollider = GetComponentInChildren<Collider>();
+        }
+        public int FavorPoints => favorPoints;
         public float SpeedMultiplier => speedMultiplier;
         public float AccelerationMultiplier => accelerationMultiplier;
         public int ComfortBonus => comfortBonus;
@@ -70,10 +112,11 @@ namespace ClownTaxi.Runtime
             owned.Clear();
             speedMultiplier = accelerationMultiplier = collisionPenaltyMultiplier = 1f;
             comfortBonus = 0;
+            favorPoints = 0;
             rideQualityBonus = 0f;
         }
 
-        private void Awake()
+        protected virtual void Awake()
         {
             shops.Add(this);
             if (instance == null)
@@ -82,27 +125,27 @@ namespace ClownTaxi.Runtime
                 entranceCollider = GetComponentInChildren<Collider>();
         }
 
-        private void OnValidate()
+        protected virtual void OnValidate()
         {
             if (!catalogInitialized && catalog != null && catalog.Count > 0)
                 catalogInitialized = true;
         }
 
-        private void Start()
+        protected virtual void Start()
         {
             taxi = TaxiController.Instance;
             player = FindAnyObjectByType<FirstPersonPlayer>();
             if (taxi == null)
             {
-                Debug.LogWarning("Car Shop requires a taxi in the scene.", this);
+                Debug.LogWarning("Shop requires a taxi in the scene.", this);
                 return;
             }
             GameMenu.EnsureInstance();
             if (entranceCollider == null)
-                Debug.LogWarning("Assign an entrance collider to Car Shop for contact or raycast interaction.", this);
+                Debug.LogWarning("Assign an entrance collider to the shop for contact or raycast interaction.", this);
         }
 
-        private void Update()
+        protected virtual void Update()
         {
             if (taxi == null || player == null)
                 return;
@@ -173,28 +216,40 @@ namespace ClownTaxi.Runtime
             visitUsed = true;
         }
 
-        public bool IsOwned(ShopItem item) => item != null && owned.Contains(item);
+        public bool IsOwned(ShopItem item) => item != null && !item.IsConsumable && owned.Contains(item);
+
+        public bool CanUse(ShopItem item)
+        {
+            return item != null && (!item.IsConsumable || item.EnergyRestored <= 0f ||
+                (DayNightSystem.Instance != null && !DayNightSystem.Instance.IsSleeping &&
+                DayNightSystem.Instance.Energy < DayNightSystem.Instance.MaximumEnergy));
+        }
 
         public bool TryPurchase(ShopItem item)
         {
-            if (item == null || !catalog.Contains(item) || owned.Contains(item) || instance != this ||
+            bool listed = false;
+            foreach (ShopItem entry in Catalog)
+                listed |= entry == item;
+            if (item == null || !listed || IsOwned(item) || !CanUse(item) || instance != this ||
                 !GameMenu.IsShopOpen || !CanShop || !BalanceAccount.EnsureInstance().TrySpend(item.Price))
                 return false;
+            if (item.EnergyRestored > 0f)
+                DayNightSystem.EnsureInstance().RestoreEnergy(item.EnergyRestored);
+            if (item.IsConsumable)
+                return true;
             owned.Add(item);
             speedMultiplier *= item.SpeedMultiplier;
             accelerationMultiplier *= item.AccelerationMultiplier;
             comfortBonus += item.ComfortBonus;
             collisionPenaltyMultiplier *= item.CollisionPenaltyMultiplier;
             rideQualityBonus += item.RideQualityBonus;
-            //favorPoints += item.FavorPoints; //eilaf added
-
             GameObject visual = item.Install(taxi);
             if (visual != null)
                 interiorVisuals.Add(visual);
             return true;
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             foreach (GameObject visual in interiorVisuals)
             {

@@ -6,6 +6,12 @@ namespace ClownTaxi.Runtime
     [AddComponentMenu("Clown Taxi/Shop Item")]
     public sealed class ShopItem : MonoBehaviour
     {
+        public enum PurchaseType
+        {
+            Upgrade,
+            Consumable
+        }
+
         public enum InstallationAnchor
         {
             None,
@@ -19,6 +25,9 @@ namespace ClownTaxi.Runtime
         [SerializeField] private string displayName = "Shop Item";
         [SerializeField, TextArea] private string description;
         [SerializeField, Min(0f)] private float price;
+        [SerializeField] private PurchaseType purchaseType;
+        [SerializeField] private Sprite icon;
+        [SerializeField, Min(0f)] private float energyRestored;
         [Header("Upgrades")]
         [SerializeField, Min(0f)] private float speedMultiplier = 1f;
         [SerializeField, Min(0f)] private float accelerationMultiplier = 1f;
@@ -26,10 +35,8 @@ namespace ClownTaxi.Runtime
         [SerializeField, Min(0f)] private float collisionPenaltyMultiplier = 1f;
         [SerializeField] private float rideQualityBonus;
 
-        [SerializeField] private int FavorPoints = 1; //eilaf added
-        //[SerializeField, Min(0f)] private float Energypoints = 0f; //eilaf added
-        [SerializeField] private FavorManager favor; //eilaf added
-        //adding energy here
+        [SerializeField] private int FavorPoints = 1;
+        [SerializeField] private FavorManager favor;
 
         [Header("Installation")]
         [SerializeField] private InstallationAnchor installationAnchor = InstallationAnchor.Interior;
@@ -38,7 +45,11 @@ namespace ClownTaxi.Runtime
         [SerializeField] private Vector3 localScale = Vector3.one;
 
         public string DisplayName => displayName;
-        public int FavorAddition => FavorPoints; // eilaf added
+        public int FavorAddition => FavorPoints;
+        public bool IsConsumable => purchaseType == PurchaseType.Consumable;
+        public Sprite Icon => icon;
+        public float EnergyRestored => float.IsNaN(energyRestored) || float.IsInfinity(energyRestored) ? 0f : Mathf.Max(0f, energyRestored);
+        public string PurchaseVerb => IsConsumable ? "USE" : installationAnchor != InstallationAnchor.None ? "INSTALL" : "BUY";
         public string Description => description;
         public decimal Price => float.IsNaN(price) || float.IsInfinity(price) ? 0m : decimal.Round((decimal)Mathf.Clamp(price, 0f, 1e12f), 2);
         public float SpeedMultiplier => speedMultiplier;

@@ -78,6 +78,21 @@ namespace ClownTaxi.Runtime
         private readonly List<UnityAction> unbindActions = new List<UnityAction>();
         private GameObject lastShopSelection;
         private bool shopRowsDirty = true;
+        private ShopMenuView activeShopView;
+        private ShopBindings defaultShopBindings;
+
+        private sealed class ShopBindings
+        {
+            public GameObject panel;
+            public Text balance;
+            public Text feedback;
+            public Button leave;
+            public GameObject empty;
+            public GameMenuShopRow template;
+            public RectTransform content;
+            public ScrollRect scroll;
+            public List<GameMenuShopRow> rows;
+        }
         private const string VolumeKey = "ClownTaxi.MasterVolume";
         private const string ScaleKey = "ClownTaxi.UiTextScale";
         private const string MotionKey = "ClownTaxi.ReduceDialogueMotion";
@@ -185,6 +200,7 @@ namespace ClownTaxi.Runtime
             if (pausePanel != null) pausePanel.SetActive(state == MenuState.Pause);
             if (optionsPanel != null) optionsPanel.SetActive(state == MenuState.Options);
             if (shopPanel != null) shopPanel.SetActive(state == MenuState.Shop);
+            if (activeShopView != null) activeShopView.SetVisible(state == MenuState.Shop);
             lastShopSelection = null;
 
             if (EventSystem.current == null)
@@ -296,6 +312,9 @@ namespace ClownTaxi.Runtime
                 return changed;
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
                 foreach (CarShop shop in root.GetComponentsInChildren<CarShop>(true))
+                {
+                    if (shop.MenuView != null)
+                        continue;
                     foreach (ShopItem item in shop.Catalog)
                     {
                         if (item == null || authoredShopRows.Exists(row => row != null && row.Item == item))
@@ -307,6 +326,7 @@ namespace ClownTaxi.Runtime
                         authoredShopRows.Add(row);
                         changed = true;
                     }
+                }
             return changed;
         }
 
@@ -633,7 +653,7 @@ namespace ClownTaxi.Runtime
                     continue;
                 GameMenuShopRow row = authoredShopRows.Find(candidate => candidate != null && candidate != shopRowTemplate && candidate.Item == item);
                 if (row == null)
-                    row = runtimeShopRows.Find(candidate => candidate != null && candidate.Item == item);
+                    row = runtimeShopRows.Find(candidate => candidate != null && candidate.Item == item && candidate.transform.IsChildOf(shopContent));
                 if (row == null)
                 {
                     if (shopRowTemplate == null)
@@ -646,6 +666,7 @@ namespace ClownTaxi.Runtime
                         textSizes[text] = text.fontSize;
                 }
                 row.gameObject.SetActive(true);
+                row.transform.SetSiblingIndex(displayedItems.Count);
                 shopRows.Add(row);
                 displayedItems.Add(item);
                 foreach (Text text in row.GetComponentsInChildren<Text>(true))
@@ -656,7 +677,7 @@ namespace ClownTaxi.Runtime
                 {
                     bool purchased = displayedShop != null && displayedShop.TryPurchase(item);
                     if (shopFeedback != null)
-                        shopFeedback.text = purchased ? $"Installed: {item.DisplayName}" : "Purchase unavailable. Check your balance and shop access.";
+                        shopFeedback.text = purchased ? $"{(item.IsConsumable ? "Used" : "Purchased")}: {item.DisplayName}" : "Purchase unavailable. Check your balance, energy and shop access.";
                     RefreshShop();
                 };
                 if (button != null)
@@ -680,17 +701,57 @@ namespace ClownTaxi.Runtime
             }
             lastShopSelection = null;
             if (shopFeedback != null)
-                shopFeedback.text = displayedItems.Count == 0 ? "No purchases available at this pit stop." : "Choose an upgrade. Scroll for more.";
+                shopFeedback.text = displayedItems.Count == 0 ? "This shop is empty." : "Choose an item. Scroll for more.";
+        }
+
+        private void UseShopView(CarShop shop)
+        {
+            ShopMenuView next = shop != null ? shop.MenuView : null;
+            if (activeShopView == next)
+                return;
+            defaultShopBindings ??= new ShopBindings
+            {
+                panel = shopPanel, balance = shopBalance, feedback = shopFeedback,
+                leave = leaveShopButton, empty = emptyShopMessage, template = shopRowTemplate,
+                content = shopContent, scroll = shopScroll, rows = authoredShopRows
+            };
+            if (shopPanel != null)
+                shopPanel.SetActive(false);
+            if (activeShopView != null)
+            {
+                activeShopView.SetVisible(false);
+                if (leaveShopButton != null)
+                    leaveShopButton.onClick.RemoveListener(CloseShop);
+            }
+            activeShopView = next;
+            shopPanel = next != null ? next.Panel : defaultShopBindings.panel;
+            shopBalance = next != null ? next.Balance : defaultShopBindings.balance;
+            shopFeedback = next != null ? next.Feedback : defaultShopBindings.feedback;
+            leaveShopButton = next != null ? next.LeaveButton : defaultShopBindings.leave;
+            emptyShopMessage = next != null ? next.EmptyMessage : defaultShopBindings.empty;
+            shopRowTemplate = next != null ? next.RowTemplate : defaultShopBindings.template;
+            shopContent = next != null ? next.Content : defaultShopBindings.content;
+            shopScroll = next != null ? next.Scroll : defaultShopBindings.scroll;
+            authoredShopRows = next != null ? next.GetRows() : defaultShopBindings.rows;
+            if (next != null && leaveShopButton != null)
+                leaveShopButton.onClick.AddListener(CloseShop);
+            if (next != null)
+                foreach (Text text in next.GetComponentsInChildren<Text>(true))
+                    if (!textSizes.ContainsKey(text))
+                        textSizes[text] = text.fontSize;
+            shopRowsDirty = true;
         }
 
         private void RefreshShop()
         {
             CarShop shop = CarShop.Instance;
-            bool rebuild = shopRowsDirty || displayedShop != shop || displayedCatalog.Count != (shop != null && shopContent != null ? shop.Catalog.Count : 0);
+            UseShopView(shop);
+            IReadOnlyList<ShopItem> catalog = shop != null && shopContent != null ? shop.Catalog : null;
+            bool rebuild = shopRowsDirty || displayedShop != shop || displayedCatalog.Count != (catalog != null ? catalog.Count : 0);
             if (!rebuild && shop != null)
             {
                 for (int i = 0; i < displayedCatalog.Count; i++)
-                    rebuild |= displayedCatalog[i] != shop.Catalog[i];
+                    rebuild |= displayedCatalog[i] != catalog[i];
             }
             if (rebuild)
                 RebuildShopRows(shop);
@@ -703,9 +764,9 @@ namespace ClownTaxi.Runtime
                 decimal price = item != null ? item.Price : 0m;
                 bool affordable = balance >= price;
                 if (purchaseButtons[i] != null)
-                    purchaseButtons[i].interactable = shop != null && item != null && !owned && affordable;
+                    purchaseButtons[i].interactable = shop != null && item != null && !owned && affordable && shop.CanUse(item);
                 if (purchaseLabels[i] != null)
-                    purchaseLabels[i].text = item == null ? "UNAVAILABLE" : owned ? "INSTALLED / OWNED" : affordable ? $"INSTALL / ${price:0.00}" : $"${price:0.00} / SHORT ${price - balance:0.00}";
+                    purchaseLabels[i].text = item == null ? "UNAVAILABLE" : owned ? "OWNED" : shop != null && !shop.CanUse(item) ? "ENERGY FULL" : affordable ? $"{item.PurchaseVerb} / ${price:0.00}" : $"${price:0.00} / SHORT ${price - balance:0.00}";
                 if (purchaseButtons[i] != null && !purchaseButtons[i].interactable && leaveShopButton != null && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == purchaseButtons[i].gameObject)
                     EventSystem.current.SetSelectedGameObject(leaveShopButton.gameObject);
             }
@@ -828,6 +889,8 @@ namespace ClownTaxi.Runtime
 
         private void OnDestroy()
         {
+            if (activeShopView != null && leaveShopButton != null)
+                leaveShopButton.onClick.RemoveListener(CloseShop);
             for (int i = 0; i < purchaseButtons.Count; i++)
                 if (purchaseButtons[i] != null)
                     purchaseButtons[i].onClick.RemoveListener(purchaseActions[i]);

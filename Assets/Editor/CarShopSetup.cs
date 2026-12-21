@@ -51,7 +51,7 @@ namespace ClownTaxi.Editor
             List<ShopItem> defaults = CreateDefaults();
             foreach (CarShop shop in Object.FindObjectsByType<CarShop>(FindObjectsInactive.Include))
             {
-                if (EditorUtility.IsPersistent(shop) || !shop.gameObject.scene.IsValid() ||
+                if (shop.UsesHierarchyCatalog || EditorUtility.IsPersistent(shop) || !shop.gameObject.scene.IsValid() ||
                     PrefabStageUtility.GetPrefabStage(shop.gameObject) != null)
                     continue;
                 SerializedObject serialized = new SerializedObject(shop);
@@ -90,6 +90,8 @@ namespace ClownTaxi.Editor
             }
             foreach (CarShop shop in selected)
             {
+                if (shop.UsesHierarchyCatalog)
+                    continue;
                 Undo.RecordObject(shop, "Restore Default Shop Catalog");
                 SerializedObject serialized = new SerializedObject(shop);
                 SerializedProperty catalog = serialized.FindProperty("catalog");
@@ -250,6 +252,8 @@ namespace ClownTaxi.Editor
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (CarShop shop in root.GetComponentsInChildren<CarShop>(true))
                 {
+                    if (shop.UsesHierarchyCatalog)
+                        continue;
                     SerializedObject serialized = new SerializedObject(shop);
                     SerializedProperty catalog = serialized.FindProperty("catalog");
                     if (serialized.FindProperty("catalogInitialized").boolValue || catalog.arraySize > 0)

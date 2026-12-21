@@ -151,6 +151,15 @@ namespace ClownTaxi.Runtime
             OnDayStarted?.Invoke(DayNumber);
         }
 
+        public float RestoreEnergy(float amount)
+        {
+            if (IsSleeping || float.IsNaN(amount) || float.IsInfinity(amount) || amount <= 0f)
+                return 0f;
+            float previous = Energy;
+            Energy = Mathf.Clamp(Energy + amount, 0f, maximumEnergy);
+            return Energy - previous;
+        }
+
         private void Update()
         {
             if (!GameMenu.IsPlaying || !HasStarted)

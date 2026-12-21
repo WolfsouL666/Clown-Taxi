@@ -140,7 +140,10 @@ namespace ClownTaxi.Runtime
                         if (visible) heading = (taxi.RideAccident ? "ACCIDENT / " : "PASSENGER / ") + taxi.RideSpeaker;
                         break;
                     case Surface.SleepHint: value = clock != null ? clock.SleepHint : null; visible = !string.IsNullOrEmpty(value); break;
-                    case Surface.Shop: visible = shop != null && shop.HudPromptVisible; break;
+                    case Surface.Shop:
+                        visible = shop != null && shop.HudPromptVisible;
+                        if (visible) value = "[E] Open shop";
+                        break;
                     case Surface.Sleep:
                         visible = clock != null && clock.isActiveAndEnabled && clock.IsSleeping;
                         if (visible)

@@ -13,10 +13,13 @@ namespace ClownTaxi.Runtime
         [SerializeField] private Text itemDescription;
         [SerializeField] private Button purchaseButton;
         [SerializeField] private Text purchaseLabel;
+        [SerializeField] private Image itemIcon;
 
         public ShopItem Item => item;
         public Button PurchaseButton => purchaseButton;
         public Text PurchaseLabel => purchaseLabel;
+
+        public void SetIconReference(Image image) => itemIcon = image;
 
         public void SetReferences(Text name, Text description, Button button, Text label)
         {
@@ -30,11 +33,16 @@ namespace ClownTaxi.Runtime
         {
             this.item = item;
             if (itemName != null)
-                itemName.text = item != null ? item.DisplayName : "Unavailable Upgrade";
+                itemName.text = item != null ? item.DisplayName : "Item Name";
             if (itemDescription != null)
-                itemDescription.text = item != null ? item.Description : "This catalog entry has no upgrade assigned.";
+                itemDescription.text = item != null ? item.Description : "Item description";
             if (purchaseLabel != null)
-                purchaseLabel.text = item != null ? $"INSTALL / ${item.Price:0.00}" : "UNAVAILABLE";
+                purchaseLabel.text = item != null ? $"{item.PurchaseVerb} / ${item.Price:0.00}" : "BUY";
+            if (itemIcon != null)
+            {
+                itemIcon.sprite = item != null ? item.Icon : null;
+                itemIcon.enabled = itemIcon.sprite != null;
+            }
         }
     }
 }

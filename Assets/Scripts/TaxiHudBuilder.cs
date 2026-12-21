@@ -120,7 +120,7 @@ namespace ClownTaxi.Runtime
             if (heading != null) view.heading = Label(panel, "Heading", heading, 12, accent);
             if (surface == TaxiHud.Surface.Conversation) view.detail = Label(panel, "Detail", "Clown Citizen", 20, accent);
             view.value = Label(panel, "Value", surface == TaxiHud.Surface.Balance ? "$0.00" : surface == TaxiHud.Surface.Favor ? "0" : surface == TaxiHud.Surface.Driving ? "100/100" :
-                surface == TaxiHud.Surface.Interaction ? "Talk to Clown Citizen" : surface == TaxiHud.Surface.Shop ? "[E] Open car shop" : dialogue ? "Passenger dialogue appears here." : "", dialogue ? 24 : surface == TaxiHud.Surface.Clock ? 14 : left ? 22 : 18, Color.white);
+                surface == TaxiHud.Surface.Interaction ? "Talk to Clown Citizen" : surface == TaxiHud.Surface.Shop ? "[E] Open shop" : dialogue ? "Passenger dialogue appears here." : "", dialogue ? 24 : surface == TaxiHud.Surface.Clock ? 14 : left ? 22 : 18, Color.white);
             if (surface == TaxiHud.Surface.Interaction) view.footer = Label(panel, "Footer", "[E] Interact", 12, Muted);
             if (dispatch || surface == TaxiHud.Surface.Sleep)
                 view.detail = Label(panel, "Detail", dispatch ? "Distance to destination" : surface == TaxiHud.Surface.Sleep ? "Restoring your energy for the road ahead." : "", 14, Muted);
