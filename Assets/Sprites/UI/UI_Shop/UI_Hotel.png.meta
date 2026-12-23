@@ -268,6 +268,72 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: UI_Hotel_7
+      rect:
+        serializedVersion: 2
+        x: 6426
+        y: 495
+        width: 509
+        height: 332
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c1680a6338a3a0478a3feec84d28126
+      internalID: 1565558820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Hotel_8
+      rect:
+        serializedVersion: 2
+        x: 6935
+        y: 496
+        width: 509
+        height: 331
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3800040460229114d921d636de39477c
+      internalID: -186486499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Hotel_9
+      rect:
+        serializedVersion: 2
+        x: 7444
+        y: 496
+        width: 502
+        height: 331
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c515f515b4b481a499adb9b0b2ff900b
+      internalID: 9115665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -291,6 +357,9 @@ TextureImporter:
       UI_Hotel_4: -678663227
       UI_Hotel_5: 1426032128
       UI_Hotel_6: 109153464
+      UI_Hotel_7: 1565558820
+      UI_Hotel_8: -186486499
+      UI_Hotel_9: 9115665
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

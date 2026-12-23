@@ -53,7 +53,7 @@ TextureImporter:
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
-  spriteGenerateFallbackPhysicsShape: 1
+  spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationMethod: 0
@@ -75,7 +75,7 @@ TextureImporter:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
     maxTextureSize: 2048
-    resizeAlgorithm: 0
+    resizeAlgorithm: 1
     textureFormat: -1
     textureCompression: 1
     compressionQuality: 50
@@ -118,12 +118,12 @@ TextureImporter:
       name: UI_Dumpster_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 1595
         y: 0
-        width: 5242
+        width: 1920
         height: 1080
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -136,11 +136,341 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_1
+      rect:
+        serializedVersion: 2
+        x: 1454
+        y: 643
+        width: 140
+        height: 437
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81a0d2948537ce54abcf2efe5f0ca8ed
+      internalID: 1506484071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_2
+      rect:
+        serializedVersion: 2
+        x: 3514
+        y: 540
+        width: 229
+        height: 540
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fad6ee05e59ecb44af371618979da5b
+      internalID: -68171353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_4
+      rect:
+        serializedVersion: 2
+        x: 1211
+        y: 120
+        width: 384
+        height: 480
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53a76749d1c3ac245805f34557ac5ab9
+      internalID: -1317293936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_3
+      rect:
+        serializedVersion: 2
+        x: 3748
+        y: 540
+        width: 261
+        height: 540
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94312eca3bb4e604e9a1049b2508dc6f
+      internalID: -1575086014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_5
+      rect:
+        serializedVersion: 2
+        x: 4012
+        y: 540
+        width: 232
+        height: 540
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca3c52bf36d0da74aa65a4b734bfcef1
+      internalID: 530934246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_6
+      rect:
+        serializedVersion: 2
+        x: 4245
+        y: 540
+        width: 257
+        height: 540
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36b926cc21bb5bf4993303da63e6efe0
+      internalID: -2098838050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_7
+      rect:
+        serializedVersion: 2
+        x: 4503
+        y: 540
+        width: 249
+        height: 540
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d48d31bfe088dc149983da135ae6b583
+      internalID: -351420385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_8
+      rect:
+        serializedVersion: 2
+        x: 4758
+        y: 540
+        width: 240
+        height: 540
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 354a67f8a43240c4abaaddde575269e4
+      internalID: 877453426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_9
+      rect:
+        serializedVersion: 2
+        x: 5013
+        y: 540
+        width: 229
+        height: 540
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cf3d0de961590f4a820521deea636fd
+      internalID: 504340014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_10
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 600
+        width: 395
+        height: 480
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3303a06b7cf2be741bc603f037ecc308
+      internalID: 390453086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_11
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 120
+        width: 395
+        height: 480
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83e39cf02a418064dbb9eca3a02e554b
+      internalID: -460127799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_12
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 600
+        width: 395
+        height: 480
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec9dbf8c47d45fd44963b11a61d52dee
+      internalID: -2099409120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_13
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 600
+        width: 395
+        height: 480
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44ea88f4ed0db20488cf49efa28e96dd
+      internalID: -659261688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_14
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 120
+        width: 395
+        height: 480
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 963aa8d25578995458b818b9a2935220
+      internalID: 1395248107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Dumpster_15
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 120
+        width: 395
+        height: 480
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c5925d9f40985643a312c7c43222469
+      internalID: -330157356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: a8e07888f73c0b24791cb0372de817cb
     internalID: 0
     vertices: []
     indices: 
@@ -148,9 +478,28 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceOnImport
+        value: False
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       UI_Dumpster_0: 6876836774505330278
+      UI_Dumpster_1: 1506484071
+      UI_Dumpster_10: 390453086
+      UI_Dumpster_11: -460127799
+      UI_Dumpster_12: -2099409120
+      UI_Dumpster_13: -659261688
+      UI_Dumpster_14: 1395248107
+      UI_Dumpster_15: -330157356
+      UI_Dumpster_2: -68171353
+      UI_Dumpster_3: -1575086014
+      UI_Dumpster_4: -1317293936
+      UI_Dumpster_5: 530934246
+      UI_Dumpster_6: -2098838050
+      UI_Dumpster_7: -351420385
+      UI_Dumpster_8: 877453426
+      UI_Dumpster_9: 504340014
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

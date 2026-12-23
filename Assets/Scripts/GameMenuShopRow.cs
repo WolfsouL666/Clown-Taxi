@@ -13,7 +13,7 @@ namespace ClownTaxi.Runtime
         [SerializeField] private Text itemDescription;
         [SerializeField] private Button purchaseButton;
         [SerializeField] private Text purchaseLabel;
-        [SerializeField] private Image itemIcon;
+        [SerializeField] private Image itemIcon; //supposed to be sprite
 
         public ShopItem Item => item;
         public Button PurchaseButton => purchaseButton;
