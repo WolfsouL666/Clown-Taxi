@@ -75,7 +75,7 @@ TextureImporter:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
     maxTextureSize: 2048
-    resizeAlgorithm: 0
+    resizeAlgorithm: 1
     textureFormat: -1
     textureCompression: 1
     compressionQuality: 50
@@ -119,11 +119,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 2617
-        height: 2160
+        y: 1080
+        width: 1436
+        height: 1080
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -136,11 +136,77 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: UI_mainmenuPieces_A_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1920
+        height: 1080
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a64864d33cf5ba94f8373f3edbc63b5b
+      internalID: -1902623993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_mainmenuPieces_A_2
+      rect:
+        serializedVersion: 2
+        x: 1928
+        y: 258
+        width: 662
+        height: 825
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e246a39ca4b68242b88418d291c891c
+      internalID: -1507333094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_mainmenuPieces_A_3
+      rect:
+        serializedVersion: 2
+        x: 1436
+        y: 1111
+        width: 1177
+        height: 871
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba7fb01d5b0e032438e3474d8e332c4d
+      internalID: -730084747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5345aca180b8da54c87885f462226395
     internalID: 0
     vertices: []
     indices: 
@@ -151,6 +217,9 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       UI_mainmenuPieces_A_0: 8287497861212140275
+      UI_mainmenuPieces_A_1: -1902623993
+      UI_mainmenuPieces_A_2: -1507333094
+      UI_mainmenuPieces_A_3: -730084747
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

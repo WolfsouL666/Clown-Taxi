@@ -32,6 +32,7 @@ namespace ClownTaxi.Runtime
         [Header("==== ANIM OBJECTS ====")]
         [SerializeField] public GameObject RearWindow;
         [SerializeField] public GameObject CarUI;
+        [SerializeField] public GameObject Balloon;
 
         [Header("==== INTERIOR ====")]
         [SerializeField] private GameObject interiorRoot;
@@ -48,6 +49,7 @@ namespace ClownTaxi.Runtime
         [SerializeField] private float lookBehindSpeed = 540f;
 
         private Animator rearWindowAnim;
+        private Animator gpsBalloonAnim;
 
         private FirstPersonPlayer occupant;
         private float speed;
@@ -113,6 +115,9 @@ namespace ClownTaxi.Runtime
 
         private void Awake()
         {
+            if (Balloon != null)
+                gpsBalloonAnim = Balloon.GetComponent<Animator>();
+
             if (RearWindow != null)
                 rearWindowAnim = RearWindow.GetComponent<Animator>();
             Configure();
@@ -176,6 +181,8 @@ namespace ClownTaxi.Runtime
 
         private void Update()
         {
+            gpsBalloonAnim.SetFloat("Energy", DayNightSystem.Instance.Energy);
+
             if (!GameMenu.IsPlaying) return;
             if (occupant == null)
                 return;

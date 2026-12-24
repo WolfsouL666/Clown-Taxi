@@ -46,11 +46,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.ShopItem
   displayName: Energy Item
-  description: Restores 25 energy
+  description: Restores 15 energy
   price: 3
   purchaseType: 1
   icon: {fileID: 0}
-  energyRestored: 25
+  energyRestored: 15
   speedMultiplier: 1
   accelerationMultiplier: 1
   comfortBonus: 0

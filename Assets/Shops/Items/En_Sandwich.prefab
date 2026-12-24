@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8944137656763856038}
   - component: {fileID: 830816989563322382}
   m_Layer: 0
-  m_Name: PepperoniPizza
+  m_Name: En_Sandwich
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45,12 +45,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae52ad08c9c24fc5818db64681494b05, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.ShopItem
-  displayName: Pepperoni Pizza
-  description: Restores 25 energy
-  price: 2
+  displayName: Sandwich
+  description: Restores 20 energy
+  price: 4
   purchaseType: 1
-  icon: {fileID: -464913127, guid: 3718b4a7dd9406b42a70581091e1b6ee, type: 3}
-  energyRestored: 15
+  icon: {fileID: -229520433, guid: cdc8dfb0c17526840a422d2ff01d33a4, type: 3}
+  energyRestored: 20
   speedMultiplier: 1
   accelerationMultiplier: 1
   comfortBonus: 0

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1212252433714135754
+--- !u!1 &1090824887989239887
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,52 +8,52 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8944137656763856038}
-  - component: {fileID: 830816989563322382}
+  - component: {fileID: 6357549345710436311}
+  - component: {fileID: 3295107990892920258}
   m_Layer: 0
-  m_Name: VegPizza
+  m_Name: Cloth_Shirt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8944137656763856038
+--- !u!4 &6357549345710436311
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1212252433714135754}
+  m_GameObject: {fileID: 1090824887989239887}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2130676902722634902}
+  - {fileID: 1323901641021987107}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &830816989563322382
+--- !u!114 &3295107990892920258
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1212252433714135754}
+  m_GameObject: {fileID: 1090824887989239887}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ae52ad08c9c24fc5818db64681494b05, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.ShopItem
-  displayName: Veg Pizza
-  description: Restores 25 energy
-  price: 2
-  purchaseType: 1
-  icon: {fileID: 207637242, guid: 3718b4a7dd9406b42a70581091e1b6ee, type: 3}
-  energyRestored: 15
+  displayName: Striped Shirt
+  description: +2 comfort
+  price: 5
+  purchaseType: 0
+  icon: {fileID: -2130654815, guid: e3a2fee662ae63a4ab73ef8551331d18, type: 3}
+  energyRestored: 0
   speedMultiplier: 1
   accelerationMultiplier: 1
-  comfortBonus: 0
+  comfortBonus: 2
   collisionPenaltyMultiplier: 1
   rideQualityBonus: 0
   FavorPoints: 0
@@ -62,7 +62,7 @@ MonoBehaviour:
   localPosition: {x: 0, y: 0, z: 0}
   localEulerAngles: {x: 0, y: 0, z: 0}
   localScale: {x: 1, y: 1, z: 1}
---- !u!1 &8321018536325388040
+--- !u!1 &7053899371423125286
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -70,7 +70,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2130676902722634902}
+  - component: {fileID: 1323901641021987107}
   m_Layer: 0
   m_Name: Visuals
   m_TagString: Untagged
@@ -78,18 +78,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2130676902722634902
+--- !u!4 &1323901641021987107
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8321018536325388040}
+  m_GameObject: {fileID: 7053899371423125286}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8944137656763856038}
+  m_Father: {fileID: 6357549345710436311}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

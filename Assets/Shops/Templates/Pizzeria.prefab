@@ -86,7 +86,7 @@ GameObject:
   - component: {fileID: 8626258376696344139}
   - component: {fileID: 3625659293665116881}
   m_Layer: 0
-  m_Name: Pizza Shop
+  m_Name: Pizzeria
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
