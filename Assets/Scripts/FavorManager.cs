@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace ClownTaxi.Runtime
 {
@@ -30,6 +31,13 @@ namespace ClownTaxi.Runtime
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InitializeScene()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            EnsureInstance();
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             EnsureInstance();
         }

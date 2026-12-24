@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 namespace ClownTaxi.Runtime
 {
@@ -43,6 +44,7 @@ namespace ClownTaxi.Runtime
         private float sleepStartHour;
         private float sleepEndHour;
         private bool forcedSleep;
+        private bool overnightSleep;
         private bool initialized;
         private bool ownsMoon;
         private Material originalSkybox;
@@ -69,6 +71,13 @@ namespace ClownTaxi.Runtime
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InitializeScene()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            EnsureInstance();
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             EnsureInstance();
         }
@@ -162,7 +171,7 @@ namespace ClownTaxi.Runtime
 
         private void Update()
         {
-            if (!GameMenu.IsPlaying || !HasStarted)
+            if (!GameMenu.IsPlaying)
                 return;
 
             if (IsSleeping)
@@ -172,6 +181,9 @@ namespace ClownTaxi.Runtime
                     FinishSleep();
                 return;
             }
+
+            if (!HasStarted)
+                return;
 
             float hours = Time.deltaTime * 18f / (Mathf.Max(1f, realMinutesPerDay) * 60f);
             CurrentHour = Mathf.Min(24f, CurrentHour + hours);
@@ -184,6 +196,19 @@ namespace ClownTaxi.Runtime
             }
             if (Keyboard.current != null && sleepKey != Key.None && Keyboard.current[sleepKey].wasPressedThisFrame)
                 TrySleep();
+        }
+
+        public bool CanForceSleep => isActiveAndEnabled && !IsSleeping && (GameMenu.IsPlaying || GameMenu.IsShopOpen) &&
+            (TaxiController.Instance == null || !TaxiController.Instance.CutsceneActive);
+
+        public bool ForceSleep(bool unconscious = false)
+        {
+            if (!CanForceSleep)
+                return false;
+            if (GameMenu.IsShopOpen)
+                GameMenu.CloseShop();
+            BeginSleep(unconscious, true);
+            return true;
         }
 
         public bool TrySleep()
@@ -203,13 +228,14 @@ namespace ClownTaxi.Runtime
             return true;
         }
 
-        private void BeginSleep(bool forced)
+        private void BeginSleep(bool forced, bool overnight = false)
         {
             IsSleeping = true;
             forcedSleep = forced;
+            overnightSleep = forced || overnight;
             sleepElapsed = 0f;
             sleepStartHour = CurrentHour;
-            sleepEndHour = forced ? 30f : CurrentHour + napHours;
+            sleepEndHour = overnightSleep ? 30f : CurrentHour + napHours;
             TaxiController.Instance?.StopDriving();
             OnSleepStarted?.Invoke(forced);
         }
@@ -217,12 +243,10 @@ namespace ClownTaxi.Runtime
         private void FinishSleep()
         {
             TaxiController taxi = TaxiController.Instance;
-            if (forcedSleep && taxi != null)
-            {
+            if ((forcedSleep || overnightSleep) && taxi != null)
                 DeliveryManager.Instance?.CancelRide(taxi);
-                if (!taxi.IsOccupied)
-                    taxi.TryEnter(FindAnyObjectByType<FirstPersonPlayer>());
-            }
+            if (forcedSleep && taxi != null && !taxi.IsOccupied)
+                taxi.TryEnter(FindAnyObjectByType<FirstPersonPlayer>());
             bool nextDay = sleepEndHour >= 24f;
             if (nextDay)
             {
@@ -236,6 +260,8 @@ namespace ClownTaxi.Runtime
                 Energy = Mathf.Min(maximumEnergy, Energy + (sleepEndHour - sleepStartHour) * energyRestoredPerSleepHour);
             }
             IsSleeping = false;
+            forcedSleep = false;
+            overnightSleep = false;
             UpdateLighting();
             if (nextDay)
                 OnDayStarted?.Invoke(DayNumber);
@@ -282,6 +308,7 @@ namespace ClownTaxi.Runtime
         public float SleepProgress => sleepElapsed / Mathf.Max(1f, sleepDurationSeconds);
         public float SleepFade => Mathf.Clamp01(sleepElapsed / 0.6f);
         public bool ForcedSleep => forcedSleep;
+        public bool OvernightSleep => overnightSleep;
         public string SleepHint
         {
             get

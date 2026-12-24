@@ -181,7 +181,8 @@ namespace ClownTaxi.Runtime
 
         private void Update()
         {
-            gpsBalloonAnim.SetFloat("Energy", DayNightSystem.Instance.Energy);
+            if (gpsBalloonAnim != null && DayNightSystem.Instance != null)
+                gpsBalloonAnim.SetFloat("Energy", DayNightSystem.Instance.Energy);
 
             if (!GameMenu.IsPlaying) return;
             if (occupant == null)

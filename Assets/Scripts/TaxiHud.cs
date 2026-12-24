@@ -148,8 +148,8 @@ namespace ClownTaxi.Runtime
                         visible = clock != null && clock.isActiveAndEnabled && clock.IsSleeping;
                         if (visible)
                         {
-                            value = clock.ForcedSleep ? "LIGHTS OUT" : "RECHARGING";
-                            detail = clock.ForcedSleep ? "You fell unconscious.\nResting in the taxi until 06:00." : "Sleeping in the taxi.\nRestoring your energy for the road ahead.";
+                            value = clock.ForcedSleep ? "LIGHTS OUT" : clock.OvernightSleep ? "RESTING" : "RECHARGING";
+                            detail = clock.ForcedSleep ? "You fell unconscious.\nResting in the taxi until 06:00." : clock.OvernightSleep ? "Resting until 06:00.\nRestoring your energy for the next day." : "Sleeping in the taxi.\nRestoring your energy for the road ahead.";
                             progress = clock.SleepProgress;
                         }
                         break;

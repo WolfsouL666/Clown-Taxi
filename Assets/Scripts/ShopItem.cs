@@ -28,6 +28,7 @@ namespace ClownTaxi.Runtime
         [SerializeField] private PurchaseType purchaseType;
         [SerializeField] private Sprite icon;
         [SerializeField, Min(0f)] private float energyRestored;
+        [SerializeField] private bool forceSleep;
         [Header("Upgrades")]
         [SerializeField, Min(0f)] private float speedMultiplier = 1f;
         [SerializeField, Min(0f)] private float accelerationMultiplier = 1f;
@@ -46,10 +47,11 @@ namespace ClownTaxi.Runtime
 
         public string DisplayName => displayName;
         public int FavorAddition => FavorPoints;
-        public bool IsConsumable => purchaseType == PurchaseType.Consumable;
+        public bool IsConsumable => purchaseType == PurchaseType.Consumable || forceSleep;
+        public bool ForcesSleep => forceSleep;
         public Sprite Icon => icon;
         public float EnergyRestored => float.IsNaN(energyRestored) || float.IsInfinity(energyRestored) ? 0f : Mathf.Max(0f, energyRestored);
-        public string PurchaseVerb => IsConsumable ? "USE" : installationAnchor != InstallationAnchor.None ? "INSTALL" : "BUY";
+        public string PurchaseVerb => ForcesSleep ? "SLEEP" : IsConsumable ? "USE" : installationAnchor != InstallationAnchor.None ? "INSTALL" : "BUY";
         public string Description => description;
         public decimal Price => float.IsNaN(price) || float.IsInfinity(price) ? 0m : decimal.Round((decimal)Mathf.Clamp(price, 0f, 1e12f), 2);
         public float SpeedMultiplier => speedMultiplier;

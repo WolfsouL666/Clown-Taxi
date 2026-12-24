@@ -678,7 +678,8 @@ namespace ClownTaxi.Runtime
                     bool purchased = displayedShop != null && displayedShop.TryPurchase(item);
                     if (shopFeedback != null)
                         shopFeedback.text = purchased ? $"{(item.IsConsumable ? "Used" : "Purchased")}: {item.DisplayName}" : "Purchase unavailable. Check your balance, energy and shop access.";
-                    RefreshShop();
+                    if (IsShopOpen)
+                        RefreshShop();
                 };
                 if (button != null)
                     button.onClick.AddListener(action);
@@ -766,7 +767,7 @@ namespace ClownTaxi.Runtime
                 if (purchaseButtons[i] != null)
                     purchaseButtons[i].interactable = shop != null && item != null && !owned && affordable && shop.CanUse(item);
                 if (purchaseLabels[i] != null)
-                    purchaseLabels[i].text = item == null ? "UNAVAILABLE" : owned ? "OWNED" : shop != null && !shop.CanUse(item) ? "ENERGY FULL" : affordable ? $"{item.PurchaseVerb} / ${price:0.00}" : $"${price:0.00} / SHORT ${price - balance:0.00}";
+                    purchaseLabels[i].text = item == null ? "UNAVAILABLE" : owned ? "OWNED" : shop != null && !shop.CanUse(item) ? (item.ForcesSleep ? "UNAVAILABLE" : "ENERGY FULL") : affordable ? $"{item.PurchaseVerb} / ${price:0.00}" : $"${price:0.00} / SHORT ${price - balance:0.00}";
                 if (purchaseButtons[i] != null && !purchaseButtons[i].interactable && leaveShopButton != null && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == purchaseButtons[i].gameObject)
                     EventSystem.current.SetSelectedGameObject(leaveShopButton.gameObject);
             }

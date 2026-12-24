@@ -220,9 +220,13 @@ namespace ClownTaxi.Runtime
 
         public bool CanUse(ShopItem item)
         {
-            return item != null && (!item.IsConsumable || item.EnergyRestored <= 0f ||
+            if (item == null)
+                return false;
+            if (item.ForcesSleep)
+                return DayNightSystem.EnsureInstance().CanForceSleep;
+            return !item.IsConsumable || item.EnergyRestored <= 0f ||
                 (DayNightSystem.Instance != null && !DayNightSystem.Instance.IsSleeping &&
-                DayNightSystem.Instance.Energy < DayNightSystem.Instance.MaximumEnergy));
+                DayNightSystem.Instance.Energy < DayNightSystem.Instance.MaximumEnergy);
         }
 
         public bool TryPurchase(ShopItem item)
@@ -233,6 +237,11 @@ namespace ClownTaxi.Runtime
             if (item == null || !listed || IsOwned(item) || !CanUse(item) || instance != this ||
                 !GameMenu.IsShopOpen || !CanShop || !BalanceAccount.EnsureInstance().TrySpend(item.Price))
                 return false;
+            if (item.ForcesSleep)
+            {
+                DayNightSystem.EnsureInstance().ForceSleep();
+                return true;
+            }
             if (item.EnergyRestored > 0f)
                 DayNightSystem.EnsureInstance().RestoreEnergy(item.EnergyRestored);
             if (item.IsConsumable)
