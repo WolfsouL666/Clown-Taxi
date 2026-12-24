@@ -387,8 +387,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 6795120661806924545}
   - {fileID: 4416676129765992520}
@@ -412,15 +412,20 @@ MonoBehaviour:
   displayName: Air Freshener
   description: +0.10 ride quality
   price: 8
+  purchaseType: 0
+  icon: {fileID: 0}
+  energyRestored: 0
   speedMultiplier: 1
   accelerationMultiplier: 1
   comfortBonus: 0
   collisionPenaltyMultiplier: 1
   rideQualityBonus: 0.1
+  FavorPoints: 1
+  favor: {fileID: 0}
   installationAnchor: 5
-  localPosition: {x: 0.16, y: -0.05, z: -0.045}
+  localPosition: {x: 0.16, y: -0.01, z: -0.045}
   localEulerAngles: {x: 0, y: 0, z: 0}
-  localScale: {x: 1, y: 1, z: 1}
+  localScale: {x: 0.25, y: 0.25, z: 0.25}
 --- !u!1 &8925894194856538995
 GameObject:
   m_ObjectHideFlags: 0

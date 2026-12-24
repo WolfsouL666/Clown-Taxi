@@ -297,8 +297,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 5963553994332243602}
   - {fileID: 8419861102097076810}
@@ -321,15 +321,20 @@ MonoBehaviour:
   displayName: Dashboard Toy
   description: Your own dashboard clown
   price: 6
+  purchaseType: 0
+  icon: {fileID: 0}
+  energyRestored: 0
   speedMultiplier: 1
   accelerationMultiplier: 1
   comfortBonus: 0
   collisionPenaltyMultiplier: 1
   rideQualityBonus: 0
+  FavorPoints: 1
+  favor: {fileID: 0}
   installationAnchor: 4
   localPosition: {x: 0.43, y: 0.035, z: -0.035}
   localEulerAngles: {x: 0, y: 0, z: 0}
-  localScale: {x: 1, y: 1, z: 1}
+  localScale: {x: 0.25, y: 0.25, z: 0.25}
 --- !u!1 &7016614869846482988
 GameObject:
   m_ObjectHideFlags: 0

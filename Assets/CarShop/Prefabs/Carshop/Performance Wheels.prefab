@@ -47,11 +47,16 @@ MonoBehaviour:
   displayName: Performance Wheels
   description: +20% top speed / +15% acceleration
   price: 18
+  purchaseType: 0
+  icon: {fileID: 0}
+  energyRestored: 0
   speedMultiplier: 1.2
   accelerationMultiplier: 1.15
   comfortBonus: 0
   collisionPenaltyMultiplier: 1
   rideQualityBonus: 0
+  FavorPoints: 1
+  favor: {fileID: 0}
   installationAnchor: 0
   localPosition: {x: 0, y: 0, z: 0}
   localEulerAngles: {x: 0, y: 0, z: 0}

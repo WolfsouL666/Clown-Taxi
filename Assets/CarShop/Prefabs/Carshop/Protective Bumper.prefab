@@ -47,11 +47,16 @@ MonoBehaviour:
   displayName: Protective Bumper
   description: 35% less collision penalty
   price: 12
+  purchaseType: 0
+  icon: {fileID: 0}
+  energyRestored: 0
   speedMultiplier: 1
   accelerationMultiplier: 1
   comfortBonus: 0
   collisionPenaltyMultiplier: 0.65
   rideQualityBonus: 0
+  FavorPoints: 1
+  favor: {fileID: 0}
   installationAnchor: 0
   localPosition: {x: 0, y: 0, z: 0}
   localEulerAngles: {x: 0, y: 0, z: 0}

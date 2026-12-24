@@ -88132,8 +88132,9 @@ MonoBehaviour:
   cameraSeat: {fileID: 1158702078}
   exitPoint: {fileID: 844644334}
   passengerSeat: {fileID: 2111002333}
-  RearWindow: {fileID: 0}
-  CarUI: {fileID: 0}
+  RearWindow: {fileID: 139995332}
+  CarUI: {fileID: 852364388}
+  Balloon: {fileID: 1539902050}
   interiorRoot: {fileID: 1533507365}
   steeringWheel: {fileID: 1533507364}
   steeringWheelMaxAngle: 135
