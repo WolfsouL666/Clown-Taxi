@@ -103,7 +103,7 @@ namespace ClownTaxi.Runtime
                         {
                             int minutes = Mathf.FloorToInt(clock.CurrentHour * 60f);
                             heading = $"DAY {clock.DayNumber} / {minutes / 60:00}:{minutes % 60:00}";
-                            value = $"ENERGY {clock.Energy:0} / {clock.MaximumEnergy:0}";
+                            value = clock.ComfortModifier < 0 ? $"ENERGY {clock.Energy:0} / {clock.MaximumEnergy:0} ({clock.ComfortModifier} COMFORT)" : $"ENERGY {clock.Energy:0} / {clock.MaximumEnergy:0}";
                             detail = string.Empty;
                             progress = clock.EnergyProgress;
                         }
@@ -149,7 +149,8 @@ namespace ClownTaxi.Runtime
                         if (visible)
                         {
                             value = clock.ForcedSleep ? "LIGHTS OUT" : clock.OvernightSleep ? "RESTING" : "RECHARGING";
-                            detail = clock.ForcedSleep ? "You fell unconscious.\nResting in the taxi until 06:00." : clock.OvernightSleep ? "Resting until 06:00.\nRestoring your energy for the next day." : "Sleeping in the taxi.\nRestoring your energy for the road ahead.";
+                            string penalty = clock.CarSleepComfortPenalty > 0 ? $" (-{clock.CarSleepComfortPenalty} Comfort)" : string.Empty;
+                            detail = clock.ForcedSleep ? $"You fell unconscious.\nResting in the taxi until 06:00.{penalty}" : clock.OvernightSleep ? "Resting until 06:00.\nRestoring your energy for the next day." : $"Sleeping in the taxi.\nRestoring your energy for the road ahead.{penalty}";
                             progress = clock.SleepProgress;
                         }
                         break;

@@ -23,6 +23,7 @@ namespace ClownTaxi.Runtime
         [SerializeField, Min(0f)] private float energyRestoredPerSleepHour = 20f;
         [SerializeField, Range(1f, 12f)] private float napHours = 3f;
         [SerializeField, Min(1f)] private float sleepDurationSeconds = 5f;
+        [SerializeField, Min(0)] private int carSleepComfortPenalty = 1;
         [SerializeField] private Key sleepKey = Key.R;
 
         [Header("Lighting")]
@@ -45,6 +46,7 @@ namespace ClownTaxi.Runtime
         private float sleepEndHour;
         private bool forcedSleep;
         private bool overnightSleep;
+        private bool sleptInCar;
         private bool initialized;
         private bool ownsMoon;
         private Material originalSkybox;
@@ -259,6 +261,7 @@ namespace ClownTaxi.Runtime
                 CurrentHour = sleepEndHour;
                 Energy = Mathf.Min(maximumEnergy, Energy + (sleepEndHour - sleepStartHour) * energyRestoredPerSleepHour);
             }
+            sleptInCar = forcedSleep || !overnightSleep;
             IsSleeping = false;
             forcedSleep = false;
             overnightSleep = false;
@@ -309,6 +312,9 @@ namespace ClownTaxi.Runtime
         public float SleepFade => Mathf.Clamp01(sleepElapsed / 0.6f);
         public bool ForcedSleep => forcedSleep;
         public bool OvernightSleep => overnightSleep;
+        public bool SleptInCar => sleptInCar;
+        public int CarSleepComfortPenalty => carSleepComfortPenalty;
+        public int ComfortModifier => sleptInCar ? -carSleepComfortPenalty : 0;
         public string SleepHint
         {
             get
@@ -319,6 +325,7 @@ namespace ClownTaxi.Runtime
                 if (taxi.HasPassenger)
                     return Time.time < sleepWarningUntil ? "Finish delivery before sleeping" : null;
                 return Mathf.Abs(taxi.Speed) >= 0.5f ? "Park to sleep or exit" :
+                    carSleepComfortPenalty > 0 ? $"[{sleepKey}] Sleep in car (-{carSleepComfortPenalty} Comfort)     [E] Exit" :
                     $"[{sleepKey}] Sleep / recharge     [E] Exit";
             }
         }

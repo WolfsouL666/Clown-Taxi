@@ -105,7 +105,7 @@ namespace ClownTaxi.Runtime
         public int AwardDeliveryFavor(float rideQuality, int comfortBonus)
         {
             int amount = Mathf.Max(0, Mathf.RoundToInt(UnityEngine.Random.Range(1, 3) *
-                Mathf.Clamp(rideQuality, 0f, 1.5f)) + (rideQuality > 0f ? Mathf.Max(0, comfortBonus) : 0));
+                Mathf.Clamp(rideQuality, 0f, 1.5f)) + (rideQuality > 0f ? comfortBonus : 0));
             AddFavor(amount);
             return amount;
         }

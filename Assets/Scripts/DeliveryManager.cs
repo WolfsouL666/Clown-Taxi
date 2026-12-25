@@ -121,7 +121,8 @@ namespace ClownTaxi.Runtime
             float quality = Mathf.Clamp(timeQuality + (shop == null ? 0f : shop.RideQualityBonus) - collisionPenalty, 0f, 1.5f);
             BalanceAccount account = BalanceAccount.EnsureInstance();
             account.AwardDeliveryPayment(favorManager.CurrentFavor, quality);
-            int favorAward = favorManager.AwardDeliveryFavor(quality, shop == null ? 0 : shop.ComfortBonus);
+            int comfort = (shop == null ? 0 : shop.ComfortBonus) + (DayNightSystem.Instance == null ? 0 : DayNightSystem.Instance.ComfortModifier);
+            int favorAward = favorManager.AwardDeliveryFavor(quality, comfort);
             int scoreAward = rideCollisions == 0 ? taxi.AwardSafeDeliveryScore(safeDeliveryScoreBonus) : 0;
             string pace = timeRatio < 0.8f ? "Fast" : timeRatio <= 1.25f ? "On time" : "Slow";
             deliverySummary = $"{pace} delivery | {rideCollisions} crashes | +${account.LastDeliveryPayment:0.00} | +{favorAward} favor" +
