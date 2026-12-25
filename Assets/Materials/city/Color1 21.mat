@@ -109,7 +109,7 @@ Material:
     - _FogStrength: 100
     - _Fog_Distance: 47
     - _Fog_Strength: 1.5
-    - _Fog_Weakness: 0
+    - _Fog_Weakness: 1.18
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
