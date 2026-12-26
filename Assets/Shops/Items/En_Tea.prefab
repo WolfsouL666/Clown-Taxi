@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.ShopItem
   displayName: Tea
-  description: Restores 35 energy, -1 comofrtbonus
+  description: Restores 35 energy, -1 comfort bonus
   price: 4
   purchaseType: 1
   icon: {fileID: 1637744617, guid: cdc8dfb0c17526840a422d2ff01d33a4, type: 3}

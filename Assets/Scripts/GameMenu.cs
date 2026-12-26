@@ -864,6 +864,8 @@ namespace ClownTaxi.Runtime
             leaveShopButton = next != null ? next.LeaveButton : defaultShopBindings.leave;
             emptyShopMessage = next != null ? next.EmptyMessage : defaultShopBindings.empty;
             shopRowTemplate = next != null ? next.RowTemplate : defaultShopBindings.template;
+            if (shopRowTemplate != null && shopRowTemplate.gameObject.scene.IsValid())
+                shopRowTemplate.gameObject.SetActive(false);
             shopContent = next != null ? next.Content : defaultShopBindings.content;
             shopScroll = next != null ? next.Scroll : defaultShopBindings.scroll;
             authoredShopRows = next != null ? next.GetRows() : defaultShopBindings.rows;
