@@ -30,6 +30,9 @@ namespace ClownTaxi.Runtime
         [SerializeField] private CanvasGroup sleepFade;
         [SerializeField] private FirstPersonPlayer player;
         [SerializeField] private RectTransform safeArea;
+        [SerializeField, Range(0.5f, 1f)] private float dialogueScale = 0.85f;
+        [SerializeField, Range(0.3f, 1f)] private float balloonScale = 0.6f;
+        [SerializeField] private Vector2 balloonPosition = new Vector2(0.925f, 0.17f);
         public List<View> Views => views;
         public CanvasGroup SleepFade { get => sleepFade; set => sleepFade = value; }
         public FirstPersonPlayer Player { get => player; set => player = value; }
@@ -49,6 +52,41 @@ namespace ClownTaxi.Runtime
         private void Awake()
         {
             TaxiHudBuilder.Build(gameObject.scene, this);
+            foreach (View view in views)
+            {
+                if (view.root == null)
+                    continue;
+                if (view.surface == Surface.Passenger || view.surface == Surface.Conversation || view.surface == Surface.Request)
+                    view.root.transform.localScale *= dialogueScale;
+                if (view.surface == Surface.Dispatch)
+                {
+                    Transform title = view.root.transform.Find("Title");
+                    Animator animator = title != null ? title.GetComponent<Animator>() : null;
+                    if (animator != null)
+                        animator.enabled = false;
+                    if (title != null)
+                    {
+                        title.localScale *= 0.7f;
+                        ((RectTransform)title).anchoredPosition += new Vector2(-12f, 9f);
+                    }
+                }
+            }
+        }
+
+        private void Start()
+        {
+            GameObject balloon = TaxiController.Instance != null ? TaxiController.Instance.Balloon : null;
+            if (balloon == null)
+                return;
+            foreach (Camera view in FindObjectsByType<Camera>(FindObjectsInactive.Include))
+            {
+                if (!view.orthographic || view.targetTexture != null)
+                    continue;
+                view.orthographicSize /= balloonScale;
+                Vector3 current = view.WorldToViewportPoint(balloon.transform.position);
+                Vector3 wanted = new Vector3(balloonPosition.x, balloonPosition.y, current.z);
+                view.transform.position += balloon.transform.position - view.ViewportToWorldPoint(wanted);
+            }
         }
 
         private void LateUpdate()
