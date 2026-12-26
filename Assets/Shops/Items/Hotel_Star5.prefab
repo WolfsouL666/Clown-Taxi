@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8944137656763856038}
   - component: {fileID: 830816989563322382}
   m_Layer: 0
-  m_Name: Hotel_Star2
+  m_Name: Hotel_Star5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45,8 +45,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae52ad08c9c24fc5818db64681494b05, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.ShopItem
-  displayName: Hotel_Star3
-  description: Restores 100 energy
+  displayName: Hotel_Star5
+  description: 35$, Restores 100 energy
   price: 35
   purchaseType: 1
   icon: {fileID: 0}

@@ -57,7 +57,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Normal_Map:
-        m_Texture: {fileID: 2800000, guid: 6864b695325ceb949babe5194e028a8d, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
@@ -105,8 +105,8 @@ Material:
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
-    - _Fog_Distance: 8
-    - _Fog_Weakness: 1.31
+    - _Fog_Distance: 59
+    - _Fog_Weakness: 1.04
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -139,11 +139,11 @@ Material:
     - _BaseColor: {r: 0.19744574, g: 0.4811321, b: 0.45750687, a: 1}
     - _Color: {r: 0.19744569, g: 0.4811321, b: 0.45750678, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _Fog: {r: 0.88209724, g: 0.8867924, b: 0.8658775, a: 1}
-    - _LightColor: {r: 0.99230224, g: 1, b: 0.7877358, a: 1}
-    - _MidToneColor: {r: 1, g: 0.4009434, b: 0.4009434, a: 1}
-    - _RimLight: {r: 0.5566038, g: 0.31243324, b: 0.31243324, a: 1}
-    - _ShadeColor: {r: 0.6604664, g: 0.74836224, b: 0.7735849, a: 1}
+    - _Fog: {r: 0.8207547, g: 0.8207547, b: 0.8207547, a: 1}
+    - _LightColor: {r: 0.7924528, g: 0.7924528, b: 0.7924528, a: 1}
+    - _MidToneColor: {r: 0.6415094, g: 0.6415094, b: 0.6415094, a: 1}
+    - _RimLight: {r: 0.5566038, g: 0.5566038, b: 0.5566038, a: 1}
+    - _ShadeColor: {r: 0.4339623, g: 0.4339623, b: 0.4339623, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

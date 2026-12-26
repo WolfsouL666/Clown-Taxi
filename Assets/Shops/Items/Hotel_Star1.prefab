@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.ShopItem
   displayName: Hotel_Star1
-  description: Restores 35 energy
+  description: 15$, Restores 35 energy
   price: 15
   purchaseType: 1
   icon: {fileID: 0}

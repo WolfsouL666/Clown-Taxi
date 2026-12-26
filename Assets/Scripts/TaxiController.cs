@@ -34,6 +34,11 @@ namespace ClownTaxi.Runtime
         [SerializeField] public GameObject CarUI;
         [SerializeField] public GameObject Balloon;
 
+        [Header("==== SHADERS ====")]
+        [SerializeField] private Shader fullscreen_Shader;
+        [SerializeField] private Material material;
+    
+
         [Header("==== INTERIOR ====")]
         [SerializeField] private GameObject interiorRoot;
         [SerializeField] private Transform steeringWheel;
@@ -97,6 +102,8 @@ namespace ClownTaxi.Runtime
         public float CruiseSpeed => maxSpeed * (CarShop.Instance == null ? 1f : CarShop.Instance.SpeedMultiplier);
         public int DrivingScore { get; private set; } = 100;
 
+        Renderer rend;
+        
         public int AwardSafeDeliveryScore(int amount)
         {
             int previous = DrivingScore;
@@ -115,6 +122,8 @@ namespace ClownTaxi.Runtime
 
         private void Awake()
         {
+
+
             if (Balloon != null)
                 gpsBalloonAnim = Balloon.GetComponent<Animator>();
 
@@ -181,6 +190,14 @@ namespace ClownTaxi.Runtime
 
         private void Update()
         {
+            //not supposed to be in update, 
+            //there was a whole if statement, but im just leaving the important code here:
+
+            Shader.SetGlobalFloat("_FavorTransition", FavorManager.Instance.CurrentFavor);
+            
+
+            //FavorManager.Instance.CurrentFavor
+
             if (gpsBalloonAnim != null && DayNightSystem.Instance != null)
                 gpsBalloonAnim.SetFloat("Energy", DayNightSystem.Instance.Energy);
 

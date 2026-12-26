@@ -40,6 +40,7 @@ Material:
     - _ColorResolution: 8
     - _Constrast: 1
     - _DitherSpread: 0.008
+    - _FavorTransition: 0
     - _Saturation: 1
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}

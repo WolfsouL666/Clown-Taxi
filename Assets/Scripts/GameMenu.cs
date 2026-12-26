@@ -37,6 +37,8 @@ namespace ClownTaxi.Runtime
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private GameObject optionsPanel;
         [SerializeField] private GameObject shopPanel;
+        [SerializeField] private GameObject MainMenuBG1; //eilaf
+        [SerializeField] private GameObject MainMenuBG2; //eilaf
         [SerializeField] private Text shopBalance;
         [SerializeField] private Button leaveShopButton;
         [SerializeField] private GameMenuShopRow shopRowTemplate;
