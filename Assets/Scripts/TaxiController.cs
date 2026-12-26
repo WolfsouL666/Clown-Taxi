@@ -260,13 +260,7 @@ namespace ClownTaxi.Runtime
             float steeringAmount = speed / Mathf.Max(0.1f, wheelbase) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
             Quaternion previousRotation = transform.rotation;
             Quaternion nextRotation = previousRotation * Quaternion.Euler(0f, steeringAmount * Time.deltaTime, 0f);
-            if (CanOccupy(nextRotation))
-                transform.rotation = nextRotation;
-            else
-            {
-                RegisterCollision();
-                speed = 0f;
-            }
+            TryRotate(nextRotation);
             MoveWithCollision(speed * Time.deltaTime);
 
             DeliveryManager.Instance?.TryCompleteAtTaxi(transform.position);
@@ -646,34 +640,52 @@ namespace ClownTaxi.Runtime
                 return;
 
             Vector3 direction = transform.forward * Mathf.Sign(distance);
-            GetWorldVehicleBounds(transform.rotation, out Vector3 center, out Vector3 halfExtents);
-            float skin = Mathf.Max(0f, collisionPadding);
-            RaycastHit[] hits = Physics.BoxCastAll(center, halfExtents, direction, transform.rotation,
-                Mathf.Abs(distance) + skin, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            float closestHit = Mathf.Infinity;
-            foreach (RaycastHit hit in hits)
-            {
-                if (!IsBlocking(hit.collider, hit.normal, center.y - halfExtents.y))
-                    continue;
+            float remaining = Mathf.Abs(distance);
+            float allowed = GetClearDistance(direction, remaining, out Vector3 normal);
+            transform.position += direction * allowed;
+            if (allowed >= remaining)
+                return;
 
-                closestHit = Mathf.Min(closestHit, hit.distance);
-            }
-
-            if (closestHit < Mathf.Infinity)
+            normal.y = 0f;
+            normal.Normalize();
+            Vector3 slide = Vector3.ProjectOnPlane(direction, normal);
+            RegisterCollision(Mathf.Abs(speed) * Mathf.Abs(Vector3.Dot(direction, normal)));
+            if (slide.magnitude < 0.5f)
             {
-                float allowedDistance = Mathf.Clamp(closestHit - skin, 0f, Mathf.Abs(distance));
-                transform.position += direction * allowedDistance;
-                RegisterCollision();
                 speed = 0f;
                 return;
             }
 
-            transform.position += direction * Mathf.Abs(distance);
+            float slideDistance = (remaining - allowed) * slide.magnitude;
+            float slideAllowed = GetClearDistance(slide.normalized, slideDistance, out _);
+            transform.position += slide.normalized * slideAllowed;
+            speed = slideAllowed < slideDistance ? 0f :
+                Mathf.MoveTowards(speed, 0f, (1f - slide.magnitude) * braking * Time.deltaTime);
         }
 
-        private void RegisterCollision()
+        private float GetClearDistance(Vector3 direction, float distance, out Vector3 normal)
         {
-            float impactSpeed = Mathf.Abs(speed);
+            normal = -direction;
+            GetWorldVehicleBounds(transform.rotation, out Vector3 center, out Vector3 halfExtents);
+            float skin = Mathf.Max(0f, collisionPadding);
+            RaycastHit[] hits = Physics.BoxCastAll(center, halfExtents, direction, transform.rotation,
+                distance + skin, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float closestHit = Mathf.Infinity;
+            foreach (RaycastHit hit in hits)
+            {
+                if (hit.distance >= closestHit || !IsBlocking(hit.collider, hit.normal, center.y - halfExtents.y))
+                    continue;
+                if (hit.distance <= 0f && IsPedestrian(hit.collider) && Vector3.Dot(direction, hit.collider.bounds.center - center) <= 0f)
+                    continue;
+
+                closestHit = hit.distance;
+                normal = hit.normal;
+            }
+            return Mathf.Clamp(closestHit - skin, 0f, distance);
+        }
+
+        private void RegisterCollision(float impactSpeed)
+        {
             if (impactSpeed < 1.5f || Time.time < nextCollisionPenaltyTime)
                 return;
             nextCollisionPenaltyTime = Time.time + 1f;
@@ -738,7 +750,28 @@ namespace ClownTaxi.Runtime
             vehicleBoundsCached = true;
         }
 
-        private bool CanOccupy(Quaternion rotation)
+        private bool TryRotate(Quaternion rotation)
+        {
+            if (CanOccupy(rotation, Vector3.zero))
+            {
+                transform.rotation = rotation;
+                return true;
+            }
+
+            float slide = localVehicleHalfExtents.magnitude * Mathf.Sin(Quaternion.Angle(transform.rotation, rotation) * Mathf.Deg2Rad) + 0.02f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 offset = transform.right * (side * slide);
+                if (!CanOccupy(rotation, offset))
+                    continue;
+                transform.position += offset;
+                transform.rotation = rotation;
+                return true;
+            }
+            return false;
+        }
+
+        private bool CanOccupy(Quaternion rotation, Vector3 offset)
         {
             if (!vehicleBoundsCached)
                 CacheVehicleBounds();
@@ -756,11 +789,11 @@ namespace ClownTaxi.Runtime
             {
                 Quaternion testRotation = Quaternion.Slerp(startRotation, rotation, i / (float)steps);
                 GetWorldVehicleBounds(testRotation, out Vector3 center, out Vector3 halfExtents);
-                Collider[] hits = Physics.OverlapBox(center, halfExtents + Vector3.one * (Mathf.Max(0f, collisionPadding) + sweepMargin),
+                Collider[] hits = Physics.OverlapBox(center + offset, halfExtents + Vector3.one * (Mathf.Max(0f, collisionPadding) * 0.25f + sweepMargin),
                     testRotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 foreach (Collider hit in hits)
                 {
-                    if (IsBlocking(hit, Vector3.zero, center.y - halfExtents.y))
+                    if (IsBlocking(hit, Vector3.zero, center.y - halfExtents.y) && !IsPedestrian(hit))
                         return false;
                 }
             }
@@ -785,6 +818,11 @@ namespace ClownTaxi.Runtime
             if (hitNormal.sqrMagnitude > 0.01f && hitNormal.y > 0.65f)
                 return false;
             return true;
+        }
+
+        private static bool IsPedestrian(Collider collider)
+        {
+            return collider.GetComponentInParent<PassengerNpc>() != null;
         }
 
         private bool IsOwnCollider(Collider collider)

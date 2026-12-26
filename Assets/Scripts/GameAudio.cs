@@ -5,7 +5,6 @@ using UnityEngine.UI;
 
 namespace ClownTaxi.Runtime
 {
-    // Plays music and sound effects. Change the clips on Assets/Resources/GameAudio.prefab.
     [DisallowMultipleComponent]
     [AddComponentMenu("Clown Taxi/Game Audio")]
     public sealed class GameAudio : MonoBehaviour
