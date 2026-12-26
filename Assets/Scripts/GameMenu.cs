@@ -102,7 +102,11 @@ namespace ClownTaxi.Runtime
         private const string MotionKey = "ClownTaxi.ReduceDialogueMotion";
         private const string BestFavorKey = "ClownTaxi.BestFavor";
         private const string WinUnlockedKey = "ClownTaxi.WinUnlocked";
+        private const float NewGameOffset = 232f;
         private FavorManager favorManager;
+        private Button newGameButton;
+        private Text newGameLabel;
+        private bool confirmingNewGame;
 
         public static bool IsPlaying => instance == null || instance.state == MenuState.Playing;
         public static bool IsShopOpen => instance != null && instance.state == MenuState.Shop;
@@ -152,8 +156,48 @@ namespace ClownTaxi.Runtime
             AudioListener.volume = MasterVolume;
             BuildMenu();
             EnsureShopHierarchy();
+            CreateNewGameButton();
             BindMenu();
             Show(state);
+        }
+
+        private void CreateNewGameButton()
+        {
+            if (mainPanel == null || mainQuitButton == null)
+                return;
+            if (font == null)
+                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            newGameButton = CreateButton(mainPanel.transform, "New Game", 0f, false);
+            RectTransform rect = (RectTransform)newGameButton.transform;
+            RectTransform quit = (RectTransform)mainQuitButton.transform;
+            rect.anchoredPosition = new Vector2(quit.anchoredPosition.x, quit.anchoredPosition.y - NewGameOffset);
+            rect.sizeDelta = new Vector2(315f, 52f);
+            newGameLabel = newGameButton.GetComponentInChildren<Text>();
+        }
+
+        private static bool HasProgress => GameSave.HasSave || PlayerPrefs.GetInt(WinUnlockedKey, 0) != 0 ||
+            PlayerPrefs.GetInt(BestFavorKey, 0) > 0;
+
+        private void UpdateNewGameButton()
+        {
+            confirmingNewGame = false;
+            if (newGameButton == null)
+                return;
+            newGameButton.gameObject.SetActive(HasProgress);
+            newGameLabel.text = "New Game";
+        }
+
+        private void RequestNewGame()
+        {
+            if (!confirmingNewGame)
+            {
+                confirmingNewGame = true;
+                newGameLabel.text = "Erase save? Click again";
+                return;
+            }
+            GameSave.Clear();
+            ResetMainMenuProgress();
+            ReturnToMainMenu();
         }
 
         public static void UnlockCertificate()
@@ -228,7 +272,11 @@ namespace ClownTaxi.Runtime
             Cursor.visible = !playing;
             if (overlay != null) overlay.SetActive(!playing);
             if (mainPanel != null) mainPanel.SetActive(state == MenuState.Main);
-            if (state == MenuState.Main) UpdateMainMenuPanels();
+            if (state == MenuState.Main)
+            {
+                UpdateMainMenuPanels();
+                UpdateNewGameButton();
+            }
             if (pausePanel != null) pausePanel.SetActive(state == MenuState.Pause);
             if (optionsPanel != null) optionsPanel.SetActive(state == MenuState.Options);
             if (shopPanel != null) shopPanel.SetActive(state == MenuState.Shop);
@@ -523,6 +571,7 @@ namespace ClownTaxi.Runtime
             BindButton(mainOptionsButton, OpenOptions);
             BindButton(pauseOptionsButton, OpenOptions);
             BindButton(mainQuitButton, QuitGame);
+            BindButton(newGameButton, RequestNewGame);
             BindButton(pauseQuitButton, QuitGame);
             BindButton(restartButton, ReturnToMainMenu);
             BindButton(backButton, () => Show(optionsReturnState));
