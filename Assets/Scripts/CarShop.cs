@@ -29,8 +29,11 @@ namespace ClownTaxi.Runtime
         private static int comfortBonus;
         private static float collisionPenaltyMultiplier = 1f;
         private static float rideQualityBonus;
+        private static bool hasClownHorn;
+        private static ShopItem sharedHornUpgrade;
         private static int favorPoints;
         private readonly List<ShopItem> hierarchyCatalog = new List<ShopItem>();
+        private readonly List<ShopItem> defaultCatalog = new List<ShopItem>();
         private readonly List<GameObject> interiorVisuals = new List<GameObject>();
         private TaxiController taxi;
         private bool visitUsed;
@@ -59,7 +62,25 @@ namespace ClownTaxi.Runtime
             get
             {
                 if (!useHierarchyCatalog)
-                    return catalog;
+                {
+                    defaultCatalog.Clear();
+                    bool hasHorn = false;
+                    foreach (ShopItem item in catalog)
+                    {
+                        if (item == null)
+                            continue;
+                        defaultCatalog.Add(item);
+                        hasHorn |= item.UpgradesHorn;
+                    }
+                    if (!hasHorn)
+                    {
+                        if (sharedHornUpgrade == null)
+                            sharedHornUpgrade = Resources.Load<ShopItem>("Clown Horn");
+                        if (sharedHornUpgrade != null && !defaultCatalog.Contains(sharedHornUpgrade))
+                            defaultCatalog.Add(sharedHornUpgrade);
+                    }
+                    return defaultCatalog;
+                }
                 hierarchyCatalog.Clear();
                 foreach (ShopItem item in catalog)
                     if (item != null && !hierarchyCatalog.Contains(item))
@@ -99,6 +120,8 @@ namespace ClownTaxi.Runtime
         public int ComfortBonus => comfortBonus;
         public float CollisionPenaltyMultiplier => collisionPenaltyMultiplier;
         public float RideQualityBonus => rideQualityBonus;
+        public bool HasClownHorn => hasClownHorn;
+        public static bool ClownHornUnlocked => hasClownHorn;
         private bool CanShop => isActiveAndEnabled && taxi != null && player != null && !taxi.HasPassenger &&
             !taxi.CutsceneActive && !DayNightSystem.IsResting && Mathf.Abs(taxi.Speed) <= maximumTaxiSpeed &&
             (taxi.IsOccupied || allowOnFoot);
@@ -114,6 +137,8 @@ namespace ClownTaxi.Runtime
             comfortBonus = 0;
             favorPoints = 0;
             rideQualityBonus = 0f;
+            hasClownHorn = false;
+            sharedHornUpgrade = null;
         }
 
         protected virtual void Awake()
@@ -252,10 +277,62 @@ namespace ClownTaxi.Runtime
             comfortBonus += item.ComfortBonus;
             collisionPenaltyMultiplier *= item.CollisionPenaltyMultiplier;
             rideQualityBonus += item.RideQualityBonus;
+            if (item.UpgradesHorn)
+                hasClownHorn = true;
             GameObject visual = item.Install(taxi);
             if (visual != null)
                 interiorVisuals.Add(visual);
             return true;
+        }
+
+        public static List<string> GetOwnedItemIds()
+        {
+            List<string> ids = new List<string>();
+            foreach (ShopItem item in owned)
+            {
+                if (item == null)
+                    continue;
+                string id = GetItemId(item);
+                if (!string.IsNullOrEmpty(id) && !ids.Contains(id))
+                    ids.Add(id);
+            }
+            return ids;
+        }
+
+        public static void RestoreOwnedItems(IReadOnlyList<string> itemIds)
+        {
+            if (itemIds == null || itemIds.Count == 0)
+                return;
+            HashSet<string> wanted = new HashSet<string>(itemIds);
+            TaxiController activeTaxi = TaxiController.Instance;
+            foreach (CarShop shop in shops)
+            {
+                if (shop == null)
+                    continue;
+                foreach (ShopItem item in shop.Catalog)
+                {
+                    if (item == null || item.IsConsumable || owned.Contains(item))
+                        continue;
+                    if (!wanted.Contains(GetItemId(item)))
+                        continue;
+                    owned.Add(item);
+                    speedMultiplier *= item.SpeedMultiplier;
+                    accelerationMultiplier *= item.AccelerationMultiplier;
+                    comfortBonus += item.ComfortBonus;
+                    collisionPenaltyMultiplier *= item.CollisionPenaltyMultiplier;
+                    rideQualityBonus += item.RideQualityBonus;
+                    if (item.UpgradesHorn)
+                        hasClownHorn = true;
+                    GameObject visual = item.Install(shop.taxi != null ? shop.taxi : activeTaxi);
+                    if (visual != null)
+                        shop.interiorVisuals.Add(visual);
+                }
+            }
+        }
+
+        private static string GetItemId(ShopItem item)
+        {
+            return !string.IsNullOrWhiteSpace(item.DisplayName) ? item.DisplayName : item.name;
         }
 
         protected virtual void OnDestroy()

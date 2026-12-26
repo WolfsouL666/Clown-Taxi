@@ -15,10 +15,6 @@ namespace ClownTaxi.Runtime
         [SerializeField] private float lookSensitivity = 0.08f;
         [SerializeField] private float lookLimit = 85f;
 
-        [Header("==== LOOK BEHIND ====")]
-        [SerializeField] private float lookBehindAngle = 180f;
-        [SerializeField] private float lookBehindSpeed = 4f;
-
         [Header("==== NPC TARGETING ====")]
         [Tooltip("Layers that can be hit when aiming at NPCs. Anything on these layers also blocks line of sight.")]
         [SerializeField] private LayerMask npcTargetMask = Physics.DefaultRaycastLayers;
@@ -43,7 +39,6 @@ namespace ClownTaxi.Runtime
         private System.Action pickupCutsceneFinished;
         private string pickupMessage;
         private DialoguePresentation pickupTextStyle;
-        private float lookBehindBlend;
         private float interiorYaw;
         private float interiorPitch;
         private NpcInteraction hoveredNpc;
@@ -107,7 +102,7 @@ namespace ClownTaxi.Runtime
 
         private void Update()
         {
-            if (!GameMenu.IsPlaying || DayNightSystem.IsResting) return;
+            if (!GameMenu.IsPlaying || DayNightSystem.IsResting || CityMap.IsOpen) return;
             if (driving)
             {
                 if (pickupCutscene)
@@ -286,7 +281,7 @@ namespace ClownTaxi.Runtime
 
         private void LateUpdate()
         {
-            if (!GameMenu.IsPlaying || DayNightSystem.IsResting || !driving || pickupCutscene || viewCamera == null)
+            if (!GameMenu.IsPlaying || DayNightSystem.IsResting || CityMap.IsOpen || !driving || pickupCutscene || viewCamera == null)
                 return;
 
             if (Mouse.current != null && Mouse.current.rightButton.isPressed)
@@ -302,11 +297,7 @@ namespace ClownTaxi.Runtime
                 interiorPitch = Mathf.Lerp(interiorPitch, 0f, blend);
             }
 
-            bool held = Keyboard.current != null && Keyboard.current.fKey.isPressed;
-            float target = held ? 1f : 0f;
-            lookBehindBlend = Mathf.MoveTowards(lookBehindBlend, target, Mathf.Max(0f, lookBehindSpeed) * Time.deltaTime);
-            float eased = Mathf.SmoothStep(0f, 1f, lookBehindBlend);
-            viewCamera.transform.localRotation = Quaternion.Euler(interiorPitch, interiorYaw + lookBehindAngle * eased, 0f);
+            viewCamera.transform.localRotation = Quaternion.Euler(interiorPitch, interiorYaw, 0f);
         }
 
         private void TryEnterTaxi()
@@ -342,7 +333,6 @@ namespace ClownTaxi.Runtime
             Debug.Log($"[FirstPersonPlayer] SetDriving called: value={value}");
             driving = value;
             verticalVelocity = 0f;
-            lookBehindBlend = 0f;
             interiorYaw = 0f;
             interiorPitch = 0f;
             if (controller != null)
@@ -426,19 +416,21 @@ namespace ClownTaxi.Runtime
             Vector3 passengerPosition = passenger.localPosition;
             Transform originalParent = viewCamera.transform.parent;
             Vector3 originalPosition = viewCamera.transform.localPosition;
-            Quaternion originalRotation = viewCamera.transform.localRotation;
             float originalNearClipPlane = viewCamera.nearClipPlane;
             Transform taxi = TaxiController.Instance.transform;
-            viewCamera.transform.SetParent(taxi, false);
-            viewCamera.transform.localPosition = new Vector3(0f, 1.6f, 0.55f);
+            interiorYaw = 0f;
+            interiorPitch = 0f;
             viewCamera.nearClipPlane = 0.05f;
-            viewCamera.transform.rotation = Quaternion.LookRotation(passenger.position + taxi.up * 0.15f - viewCamera.transform.position, taxi.up);
+            Vector3 initialDirection = GetPassengerLookTarget(passenger, taxi) - viewCamera.transform.position;
+            if (initialDirection.sqrMagnitude > 0.0001f)
+                viewCamera.transform.rotation = Quaternion.LookRotation(initialDirection, taxi.up);
             float elapsed = 0f;
             while (elapsed < 2.8f)
             {
                 elapsed += Time.deltaTime;
-                Vector3 target = passenger.position + taxi.up * 0.15f;
-                viewCamera.transform.rotation = Quaternion.Slerp(viewCamera.transform.rotation, Quaternion.LookRotation(target - viewCamera.transform.position, taxi.up), 8f * Time.deltaTime);
+                Vector3 direction = GetPassengerLookTarget(passenger, taxi) - viewCamera.transform.position;
+                if (direction.sqrMagnitude > 0.0001f)
+                    viewCamera.transform.rotation = Quaternion.Slerp(viewCamera.transform.rotation, Quaternion.LookRotation(direction, taxi.up), 8f * Time.deltaTime);
                 passenger.localRotation = Quaternion.Euler(0f, Mathf.Sin(elapsed * 7f) * 12f, Mathf.Sin(elapsed * 9f) * 5f);
                 passenger.localPosition = passengerPosition + Vector3.up * (Mathf.Sin(elapsed * 8f) * 0.06f);
                 yield return null;
@@ -448,13 +440,23 @@ namespace ClownTaxi.Runtime
             passenger.localRotation = Quaternion.identity;
             viewCamera.transform.SetParent(originalParent, false);
             viewCamera.transform.localPosition = originalPosition;
-            viewCamera.transform.localRotation = originalRotation;
+            viewCamera.transform.localRotation = Quaternion.identity;
             viewCamera.nearClipPlane = originalNearClipPlane;
             pickupCutscene = false;
             pickupMessage = null;
             pickupTextStyle = null;
             pickupCutsceneFinished?.Invoke();
             pickupCutsceneFinished = null;
+        }
+
+        private static Vector3 GetPassengerLookTarget(Transform passenger, Transform taxi)
+        {
+            Renderer renderer = passenger.GetComponent<Renderer>();
+            if (renderer == null)
+                renderer = passenger.GetComponentInChildren<Renderer>();
+            if (renderer != null && renderer.enabled)
+                return renderer.bounds.center;
+            return passenger.position + taxi.up * 0.15f;
         }
 
         public string InteractionPrompt => isActiveAndEnabled && !driving && !pickupCutscene && activeNpcInteraction == null && hoveredNpc != null ?

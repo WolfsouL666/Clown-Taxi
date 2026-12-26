@@ -35,6 +35,7 @@ namespace ClownTaxi.Runtime
         [SerializeField] private int comfortBonus;
         [SerializeField, Min(0f)] private float collisionPenaltyMultiplier = 1f;
         [SerializeField] private float rideQualityBonus;
+        [SerializeField] private bool upgradesHorn;
 
         [SerializeField] private int FavorPoints = 1;
         [SerializeField] private FavorManager favor;
@@ -59,6 +60,7 @@ namespace ClownTaxi.Runtime
         public int ComfortBonus => comfortBonus;
         public float CollisionPenaltyMultiplier => collisionPenaltyMultiplier;
         public float RideQualityBonus => rideQualityBonus;
+        public bool UpgradesHorn => upgradesHorn;
 
         public GameObject Install(TaxiController taxi)
         {

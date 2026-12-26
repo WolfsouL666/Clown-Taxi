@@ -154,6 +154,21 @@ namespace ClownTaxi.Runtime
             UpdateLighting();
         }
 
+        public void LoadState(int day, float hour, float energy, bool carSleep, bool started)
+        {
+            DayNumber = Mathf.Max(1, day);
+            CurrentHour = Mathf.Clamp(hour, 0f, 24f);
+            Energy = Mathf.Clamp(energy, 0f, maximumEnergy);
+            sleptInCar = carSleep;
+            HasStarted = started;
+            IsSleeping = false;
+            forcedSleep = false;
+            overnightSleep = false;
+            UpdateLighting();
+            if (HasStarted)
+                OnDayStarted?.Invoke(DayNumber);
+        }
+
         public void StartShift()
         {
             if (HasStarted)
@@ -267,7 +282,10 @@ namespace ClownTaxi.Runtime
             overnightSleep = false;
             UpdateLighting();
             if (nextDay)
+            {
                 OnDayStarted?.Invoke(DayNumber);
+                GameSave.Save();
+            }
             OnSleepFinished?.Invoke();
         }
 

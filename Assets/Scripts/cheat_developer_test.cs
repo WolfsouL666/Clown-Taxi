@@ -12,6 +12,8 @@ namespace ClownTaxi.Runtime
 
         private void Start()
         {
+            if (GameSave.HasSave)
+                return;
             ApplyValues();
         }
 
@@ -29,6 +31,12 @@ namespace ClownTaxi.Runtime
             else
                 account.TrySpend(-difference);
             FavorManager.EnsureInstance().SetFavor(startingFavorability);
+        }
+
+        [ContextMenu("Clear Save Data")]
+        public void ClearSaveData()
+        {
+            GameSave.Clear();
         }
     }
 }

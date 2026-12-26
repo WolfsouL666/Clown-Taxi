@@ -65,6 +65,16 @@ namespace ClownTaxi.Runtime
             Balance = Math.Round((decimal)Mathf.Max(0f, startingBalance), 2, MidpointRounding.AwayFromZero);
         }
 
+        public void SetBalance(decimal amount)
+        {
+            amount = Math.Round(Math.Max(0m, amount), 2, MidpointRounding.AwayFromZero);
+            if (amount == Balance)
+                return;
+            decimal previousBalance = Balance;
+            Balance = amount;
+            OnBalanceChanged?.Invoke(previousBalance, Balance);
+        }
+
         public void Deposit(decimal amount)
         {
             if (amount < 0m)

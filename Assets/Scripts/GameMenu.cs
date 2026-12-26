@@ -39,6 +39,8 @@ namespace ClownTaxi.Runtime
         [SerializeField] private GameObject shopPanel;
         [SerializeField] private GameObject MainMenuBG1; //eilaf
         [SerializeField] private GameObject MainMenuBG2; //eilaf
+        [SerializeField, Min(0)] private int newspaperFavorThreshold = 0;
+        [SerializeField, Min(1)] private int certificateFavorThreshold = 100;
         [SerializeField] private Text shopBalance;
         [SerializeField] private Button leaveShopButton;
         [SerializeField] private GameMenuShopRow shopRowTemplate;
@@ -98,6 +100,9 @@ namespace ClownTaxi.Runtime
         private const string VolumeKey = "ClownTaxi.MasterVolume";
         private const string ScaleKey = "ClownTaxi.UiTextScale";
         private const string MotionKey = "ClownTaxi.ReduceDialogueMotion";
+        private const string BestFavorKey = "ClownTaxi.BestFavor";
+        private const string WinUnlockedKey = "ClownTaxi.WinUnlocked";
+        private FavorManager favorManager;
 
         public static bool IsPlaying => instance == null || instance.state == MenuState.Playing;
         public static bool IsShopOpen => instance != null && instance.state == MenuState.Shop;
@@ -151,10 +156,31 @@ namespace ClownTaxi.Runtime
             Show(state);
         }
 
+        public static void UnlockCertificate()
+        {
+            PlayerPrefs.SetInt(WinUnlockedKey, 1);
+            PlayerPrefs.Save();
+            if (instance != null && instance.state == MenuState.Main)
+                instance.UpdateMainMenuPanels();
+        }
+
+        public static void ResetMainMenuProgress()
+        {
+            PlayerPrefs.DeleteKey(BestFavorKey);
+            PlayerPrefs.DeleteKey(WinUnlockedKey);
+            PlayerPrefs.Save();
+            if (instance != null && instance.state == MenuState.Main)
+                instance.UpdateMainMenuPanels();
+        }
+
         private void Start()
         {
-            if (instance == this)
-                Show(state);
+            if (instance != this)
+                return;
+            favorManager = FavorManager.EnsureInstance();
+            favorManager.OnFavorChanged += HandleFavorChanged;
+            HandleFavorChanged(0, favorManager.CurrentFavor);
+            Show(state);
         }
 
         private void Update()
@@ -176,7 +202,10 @@ namespace ClownTaxi.Runtime
             switch (state)
             {
                 case MenuState.Playing:
-                    Show(MenuState.Pause);
+                    if (CityMap.IsOpen)
+                        CityMap.CloseMap();
+                    else
+                        Show(MenuState.Pause);
                     break;
                 case MenuState.Pause:
                     Show(MenuState.Playing);
@@ -199,6 +228,7 @@ namespace ClownTaxi.Runtime
             Cursor.visible = !playing;
             if (overlay != null) overlay.SetActive(!playing);
             if (mainPanel != null) mainPanel.SetActive(state == MenuState.Main);
+            if (state == MenuState.Main) UpdateMainMenuPanels();
             if (pausePanel != null) pausePanel.SetActive(state == MenuState.Pause);
             if (optionsPanel != null) optionsPanel.SetActive(state == MenuState.Options);
             if (shopPanel != null) shopPanel.SetActive(state == MenuState.Shop);
@@ -212,6 +242,35 @@ namespace ClownTaxi.Runtime
             Selectable selected = state == MenuState.Main ? startButton : state == MenuState.Pause ? resumeButton : state == MenuState.Shop ? leaveShopButton : (Selectable)volumeSlider;
             if (!playing && selected != null)
                 EventSystem.current.SetSelectedGameObject(selected.gameObject);
+        }
+
+        private void HandleFavorChanged(int previousFavor, int currentFavor)
+        {
+            bool changed = false;
+            if (currentFavor > PlayerPrefs.GetInt(BestFavorKey, 0))
+            {
+                PlayerPrefs.SetInt(BestFavorKey, currentFavor);
+                changed = true;
+            }
+            if (currentFavor >= certificateFavorThreshold && PlayerPrefs.GetInt(WinUnlockedKey, 0) == 0)
+            {
+                PlayerPrefs.SetInt(WinUnlockedKey, 1);
+                changed = true;
+            }
+            if (changed)
+                PlayerPrefs.Save();
+            if (state == MenuState.Main)
+                UpdateMainMenuPanels();
+        }
+
+        private void UpdateMainMenuPanels()
+        {
+            int currentFavor = FavorManager.Instance != null ? FavorManager.Instance.CurrentFavor : 0;
+            int bestFavor = Mathf.Max(PlayerPrefs.GetInt(BestFavorKey, 0), currentFavor);
+            bool won = PlayerPrefs.GetInt(WinUnlockedKey, 0) != 0 || bestFavor >= certificateFavorThreshold;
+            bool showNewspaper = !won && bestFavor >= newspaperFavorThreshold;
+            if (MainMenuBG1 != null) MainMenuBG1.SetActive(showNewspaper);
+            if (MainMenuBG2 != null) MainMenuBG2.SetActive(won);
         }
 
         private void OpenOptions()
@@ -892,6 +951,8 @@ namespace ClownTaxi.Runtime
 
         private void OnDestroy()
         {
+            if (favorManager != null)
+                favorManager.OnFavorChanged -= HandleFavorChanged;
             if (activeShopView != null && leaveShopButton != null)
                 leaveShopButton.onClick.RemoveListener(CloseShop);
             for (int i = 0; i < purchaseButtons.Count; i++)

@@ -20,6 +20,8 @@ namespace ClownTaxi.Runtime
         [Header("Cab Calling")]
         [Tooltip("Chance per request interval. 100% attempts immediately on activation or when changed during play. The caller limit and reachable curb still apply.")]
         [SerializeField, Range(0f, 1f)] private float requestChance = 0.35f;
+        [SerializeField] private GameObject cabCallIndicator;
+        [SerializeField] private Vector3 cabCallIndicatorOffset = Vector3.zero;
 
         [Header("After Delivery")]
         [SerializeField, Range(0f, 1f)] private float returnChance = 0.25f;
@@ -43,6 +45,7 @@ namespace ClownTaxi.Runtime
         private static readonly RaycastHit[] blockHits = new RaycastHit[32];
         private static readonly List<PassengerNpc> pickupRequests = new List<PassengerNpc>();
         private static readonly List<Vector3> reservedPickups = new List<Vector3>();
+        private static GameObject sharedCabIndicatorPrefab;
 
         private readonly List<Vector3> candidateTargets = new List<Vector3>();
         private readonly List<float> candidateWeights = new List<float>();
@@ -58,6 +61,8 @@ namespace ClownTaxi.Runtime
         private readonly List<Vector3> curbRoute = new List<Vector3>();
         private GameObject pickupArea;
         private Material pickupMaterial;
+        private GameObject cabIndicatorInstance;
+        private bool ownsCabIndicator;
         private Vector3 walkTarget;
         private Vector3 lastHeading;
         private float nextRequestTime;
@@ -68,6 +73,7 @@ namespace ClownTaxi.Runtime
         private float requestEndTime;
         private float curbDeadline;
         private float pauseUntil;
+        private float hurryUntil;
         private float targetTimeout;
         private float blockedSince;
         private float interactionStartTime;
@@ -139,6 +145,7 @@ namespace ClownTaxi.Runtime
         {
             pickupRequests.Clear();
             reservedPickups.Clear();
+            sharedCabIndicatorPrefab = null;
         }
 
         private void Awake()
@@ -164,6 +171,8 @@ namespace ClownTaxi.Runtime
             pickupPoint = transform.position;
             CreatePickupArea();
             pickupArea.SetActive(false);
+            HideUnassignedSceneIndicators();
+            SetCabIndicatorActive(false);
             lastHeading = transform.forward;
             ChooseWalkTarget(Time.time);
             pauseUntil = Time.time + Random.Range(0.5f, 2.5f);
@@ -548,6 +557,7 @@ namespace ClownTaxi.Runtime
             {
                 if (!DayNightSystem.IsResting)
                     UpdateBuildingArrival();
+                UpdateCabIndicatorTransform();
                 if (arrivalState == ArrivalState.Waiting && IsTaxiInPickupArea(TaxiController.Instance))
                     TaxiController.Instance.TryPickUpNpc(this);
                 return;
@@ -557,6 +567,8 @@ namespace ClownTaxi.Runtime
 
             if (!WantsPickup)
                 return;
+
+            UpdateCabIndicatorTransform();
 
             TaxiController taxi = TaxiController.Instance;
             if (IsTaxiInPickupArea(taxi))
@@ -808,6 +820,7 @@ namespace ClownTaxi.Runtime
             }
             if (anim != null)
                 anim.SetBool("Cab", true); //Eilaf
+            SetCabIndicatorActive(true);
         }
 
         private void CancelPickupRequest(float now)
@@ -829,12 +842,66 @@ namespace ClownTaxi.Runtime
             pickupRequests.Remove(this);
             if (pickupArea != null)
                 pickupArea.SetActive(false);
+            SetCabIndicatorActive(false);
             if (anim != null && anim.isActiveAndEnabled)
             {
                 anim.SetBool("Cab", false);
                 if (wasRequesting && !collected)
                     anim.SetTrigger("Idle");
             }
+        }
+
+        public bool ReactToHonk(Vector3 taxiPosition, Vector3 taxiForward, Vector3 taxiRight)
+        {
+            if (!isActiveAndEnabled || collected || IsInsideBuilding || isInteracting)
+                return false;
+
+            float now = Time.time;
+            hurryUntil = now + 3.5f;
+            pauseUntil = 0f;
+
+            if (!wantsPickup && !headingToCurb && !IsAfterDelivery)
+            {
+                Vector3 feet = transform.position - Vector3.up * GroundOffset();
+                IReadOnlyList<Vector3> points = UseSidewalks ? StreetNetwork.SidewalkWaypoints : StreetNetwork.RoadEdgeWaypoints;
+                float sidePreference = Vector3.Dot(feet - taxiPosition, taxiRight);
+                Vector3 bestTarget = walkTarget;
+                float bestScore = float.PositiveInfinity;
+                bool found = false;
+
+                for (int i = 0; i < points.Count; i++)
+                {
+                    Vector3 candidate = points[i];
+                    Vector3 delta = candidate - feet;
+                    delta.y = 0f;
+                    float distance = delta.magnitude;
+                    if (distance < 0.6f || distance > 18f)
+                        continue;
+                    if (StreetNetwork.IsOnRoad(candidate, 0.2f))
+                        continue;
+
+                    float candidateSide = Vector3.Dot(candidate - taxiPosition, taxiRight);
+                    bool crossesFrontOfTaxi = Mathf.Abs(sidePreference) > 0.25f && candidateSide * sidePreference < 0f;
+                    float forwardClearance = Mathf.Abs(candidateSide);
+                    float score = distance + (crossesFrontOfTaxi ? 12f : 0f) - Mathf.Min(3f, forwardClearance * 0.4f);
+                    if (score < bestScore)
+                    {
+                        bestScore = score;
+                        bestTarget = candidate;
+                        found = true;
+                    }
+                }
+
+                if (found)
+                {
+                    walkTarget = bestTarget;
+                    float dist = Vector3.Distance(feet, walkTarget);
+                    targetTimeout = now + dist / Mathf.Max(0.1f, walkSpeed) + 3f;
+                    blockedSince = 0f;
+                }
+            }
+
+            return true;
         }
 
         private MoveResult StepTowards(Vector3 target, float now)
@@ -846,7 +913,8 @@ namespace ClownTaxi.Runtime
                 return MoveResult.Arrived;
 
             Vector3 heading = direction / distance;
-            float step = Mathf.Min(walkSpeed * Time.deltaTime, distance);
+            float currentSpeed = now < hurryUntil ? walkSpeed * 2.4f : walkSpeed;
+            float step = Mathf.Min(currentSpeed * Time.deltaTime, distance);
             if (IsBlocked(heading, step + 0.25f))
             {
                 if (blockedSince <= 0f)
@@ -1076,11 +1144,87 @@ namespace ClownTaxi.Runtime
             renderer.sharedMaterial = pickupMaterial;
         }
 
+        private void HideUnassignedSceneIndicators()
+        {
+            if (cabCallIndicator != null)
+                return;
+            Transform legacyStar = transform.Find("StarIndicator");
+            if (legacyStar != null)
+                legacyStar.gameObject.SetActive(false);
+            Transform legacyLight = transform.Find("Spot Light");
+            if (legacyLight != null)
+                legacyLight.gameObject.SetActive(false);
+        }
+
+        private Vector3 GetCabIndicatorPosition()
+        {
+            float top = transform.position.y + 1f;
+            Renderer ownRenderer = GetComponent<Renderer>();
+            if (ownRenderer != null && ownRenderer.enabled)
+                top = ownRenderer.bounds.max.y;
+            else if (ownCollider != null && ownCollider.enabled)
+                top = ownCollider.bounds.max.y;
+            return new Vector3(transform.position.x, top, transform.position.z) + cabCallIndicatorOffset;
+        }
+
+        private void UpdateCabIndicatorTransform()
+        {
+            if (!wantsPickup || cabIndicatorInstance == null || !cabIndicatorInstance.activeSelf)
+                return;
+            if (ownsCabIndicator)
+                cabIndicatorInstance.transform.position = GetCabIndicatorPosition();
+            Camera mainCamera = Camera.main;
+            if (mainCamera == null)
+                return;
+            Vector3 toCamera = mainCamera.transform.position - cabIndicatorInstance.transform.position;
+            toCamera.y = 0f;
+            if (toCamera.sqrMagnitude > 0.0001f)
+                cabIndicatorInstance.transform.rotation = Quaternion.LookRotation(toCamera);
+        }
+
+        private void SetCabIndicatorActive(bool active)
+        {
+            GameObject source = cabCallIndicator;
+            if (source == null)
+            {
+                if (sharedCabIndicatorPrefab == null)
+                    sharedCabIndicatorPrefab = Resources.Load<GameObject>("CabCallIndicator");
+                source = sharedCabIndicatorPrefab;
+            }
+            if (source == null)
+            {
+                if (cabIndicatorInstance != null && cabIndicatorInstance.activeSelf)
+                    cabIndicatorInstance.SetActive(false);
+                return;
+            }
+            if (cabIndicatorInstance == null)
+            {
+                if (source.scene.IsValid() && source.transform.IsChildOf(transform))
+                {
+                    cabIndicatorInstance = source;
+                    ownsCabIndicator = false;
+                }
+                else
+                {
+                    if (!active)
+                        return;
+                    cabIndicatorInstance = Instantiate(source, GetCabIndicatorPosition(), source.transform.rotation);
+                    ownsCabIndicator = true;
+                }
+            }
+            if (cabIndicatorInstance.activeSelf != active)
+                cabIndicatorInstance.SetActive(active);
+            if (active)
+                UpdateCabIndicatorTransform();
+        }
+
         private void OnDestroy()
         {
             if (dayClock != null)
                 dayClock.OnDayStarted -= ResetArrivalForDay;
             pickupRequests.Remove(this);
+            if (ownsCabIndicator && cabIndicatorInstance != null)
+                Destroy(cabIndicatorInstance);
             if (pickupArea != null)
             {
                 pickupArea.SetActive(false);

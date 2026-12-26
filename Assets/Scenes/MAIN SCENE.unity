@@ -173,6 +173,7 @@ GameObject:
   - component: {fileID: 779969}
   - component: {fileID: 88000001}
   - component: {fileID: 90000001}
+  - component: {fileID: 99100001}
   m_Layer: 0
   m_Name: Clown NPC 22 - Grey Cylinder
   m_TagString: Untagged
@@ -43567,6 +43568,7 @@ GameObject:
   - component: {fileID: 542949925}
   - component: {fileID: 88000002}
   - component: {fileID: 90000002}
+  - component: {fileID: 99100002}
   m_Layer: 0
   m_Name: Clown NPC 19 - Grey Cylinder
   m_TagString: Untagged
@@ -45853,6 +45855,7 @@ GameObject:
   - component: {fileID: 566703682}
   - component: {fileID: 88000003}
   - component: {fileID: 90000003}
+  - component: {fileID: 99100003}
   m_Layer: 0
   m_Name: Clown NPC 01 - Pie Clown
   m_TagString: Untagged
@@ -52798,6 +52801,7 @@ GameObject:
   - component: {fileID: 652240326}
   - component: {fileID: 88000004}
   - component: {fileID: 90000004}
+  - component: {fileID: 99100004}
   m_Layer: 0
   m_Name: Clown NPC 23 - Grey Cylinder
   m_TagString: Untagged
@@ -54335,6 +54339,7 @@ GameObject:
   - component: {fileID: 676869674}
   - component: {fileID: 88000005}
   - component: {fileID: 90000005}
+  - component: {fileID: 99100005}
   m_Layer: 0
   m_Name: Clown NPC 17 - Engi Clown
   m_TagString: Untagged
@@ -57350,6 +57355,7 @@ GameObject:
   - component: {fileID: 715558789}
   - component: {fileID: 88000006}
   - component: {fileID: 90000006}
+  - component: {fileID: 99100006}
   m_Layer: 0
   m_Name: Clown NPC 14 - Ceramic Clown
   m_TagString: Untagged
@@ -70594,6 +70600,7 @@ GameObject:
   - component: {fileID: 897337913}
   - component: {fileID: 88000007}
   - component: {fileID: 90000007}
+  - component: {fileID: 99100007}
   m_Layer: 0
   m_Name: Clown NPC 04 - Jack Clown
   m_TagString: Untagged
@@ -75314,6 +75321,7 @@ GameObject:
   - component: {fileID: 948950000}
   - component: {fileID: 948949999}
   - component: {fileID: 948949998}
+  - component: {fileID: 99100008}
   m_Layer: 0
   m_Name: Clown NPC 09 - Grey Cylinder
   m_TagString: Untagged
@@ -78541,6 +78549,7 @@ GameObject:
   - component: {fileID: 985873274}
   - component: {fileID: 88000008}
   - component: {fileID: 90000008}
+  - component: {fileID: 99100009}
   m_Layer: 0
   m_Name: Clown NPC 07 -  Taylor Clown
   m_TagString: Untagged
@@ -78944,6 +78953,7 @@ GameObject:
   - component: {fileID: 986714350}
   - component: {fileID: 88000009}
   - component: {fileID: 90000009}
+  - component: {fileID: 99100010}
   m_Layer: 0
   m_Name: Clown NPC 06 - Sleepy Clown
   m_TagString: Untagged
@@ -83454,6 +83464,7 @@ GameObject:
   - component: {fileID: 1043453920}
   - component: {fileID: 88000010}
   - component: {fileID: 90000010}
+  - component: {fileID: 99100011}
   m_Layer: 0
   m_Name: Clown NPC 20 - Chef Clown
   m_TagString: Untagged
@@ -104398,6 +104409,7 @@ GameObject:
   - component: {fileID: 1300138371}
   - component: {fileID: 88000011}
   - component: {fileID: 90000011}
+  - component: {fileID: 99100012}
   m_Layer: 0
   m_Name: Clown NPC 13 - Grey Cylinder
   m_TagString: Untagged
@@ -105564,6 +105576,7 @@ GameObject:
   - component: {fileID: 1315796581}
   - component: {fileID: 88000012}
   - component: {fileID: 90000012}
+  - component: {fileID: 99100013}
   m_Layer: 0
   m_Name: Clown NPC 21 - Grey Cylinder
   m_TagString: Untagged
@@ -121746,6 +121759,7 @@ GameObject:
   - component: {fileID: 1531300768}
   - component: {fileID: 88000014}
   - component: {fileID: 90000014}
+  - component: {fileID: 99100014}
   m_Layer: 0
   m_Name: Clown NPC 18 - Nurse Clown
   m_TagString: Untagged
@@ -129231,6 +129245,7 @@ GameObject:
   - component: {fileID: 1610341891}
   - component: {fileID: 88000015}
   - component: {fileID: 90000015}
+  - component: {fileID: 99100015}
   m_Layer: 0
   m_Name: Clown NPC 08 - Grey Cylinder
   m_TagString: Untagged
@@ -134524,6 +134539,7 @@ GameObject:
   - component: {fileID: 1675105719}
   - component: {fileID: 88000016}
   - component: {fileID: 90000016}
+  - component: {fileID: 99100016}
   m_Layer: 0
   m_Name: Clown NPC 15 - Star Clown
   m_TagString: Untagged
@@ -141026,6 +141042,7 @@ GameObject:
   - component: {fileID: 1744237753}
   - component: {fileID: 88000017}
   - component: {fileID: 90000017}
+  - component: {fileID: 99100017}
   m_Layer: 0
   m_Name: Clown NPC 10 - Grey Cylinder
   m_TagString: Untagged
@@ -142235,6 +142252,7 @@ GameObject:
   - component: {fileID: 1756097802}
   - component: {fileID: 88000018}
   - component: {fileID: 90000018}
+  - component: {fileID: 99100018}
   m_Layer: 0
   m_Name: Clown NPC 02 -  Puppet Clown
   m_TagString: Untagged
@@ -148811,6 +148829,7 @@ GameObject:
   - component: {fileID: 1839100701}
   - component: {fileID: 88000019}
   - component: {fileID: 90000019}
+  - component: {fileID: 99100019}
   m_Layer: 0
   m_Name: Clown NPC 11 - SuChef Clown
   m_TagString: Untagged
@@ -154944,6 +154963,7 @@ GameObject:
   - component: {fileID: 1913481298}
   - component: {fileID: 88000020}
   - component: {fileID: 90000020}
+  - component: {fileID: 99100020}
   m_Layer: 0
   m_Name: Clown NPC 12 - Grey Cylinder
   m_TagString: Untagged
@@ -155223,6 +155243,7 @@ GameObject:
   - component: {fileID: 1916447643}
   - component: {fileID: 88000021}
   - component: {fileID: 90000021}
+  - component: {fileID: 99100021}
   m_Layer: 0
   m_Name: Clown NPC 03 - Big Clown
   m_TagString: Untagged
@@ -156076,6 +156097,7 @@ GameObject:
   - component: {fileID: 1921364240}
   - component: {fileID: 88000022}
   - component: {fileID: 90000022}
+  - component: {fileID: 99100022}
   m_Layer: 0
   m_Name: Clown NPC 16 - Tomato Clown
   m_TagString: Untagged
@@ -168545,6 +168567,7 @@ GameObject:
   - component: {fileID: 2077023292}
   - component: {fileID: 88000023}
   - component: {fileID: 90000023}
+  - component: {fileID: 99100023}
   m_Layer: 0
   m_Name: Clown NPC 05 - Grey Cylinder
   m_TagString: Untagged
@@ -171715,6 +171738,7 @@ GameObject:
   - component: {fileID: 2114130214}
   - component: {fileID: 88000024}
   - component: {fileID: 90000024}
+  - component: {fileID: 99100024}
   m_Layer: 0
   m_Name: Clown NPC 24 - Grey Cylinder
   m_TagString: Untagged
@@ -174083,3 +174107,1947 @@ SceneRoots:
   - {fileID: 1959714232}
   - {fileID: 2056589943}
   - {fileID: 937892338}
+--- !u!114 &99100001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 779967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 22
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 542949923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 19
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566703680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Pie Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652240324}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 23
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 676869670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Engi Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715558787}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Ceramic Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 897337911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Jack Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948949996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 09
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 985873272}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Taylor Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 986714348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Sleepy Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043453918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Chef Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300138369}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 13
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315796579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 21
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531300766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Nurse Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1610341889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 08
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1675105717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Star Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744237751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 10
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1756097800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Puppet Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839100699}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: SuChef Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1913481296}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 12
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1916447641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Big Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921364238}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Tomato Clown
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2077023290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 05
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &99100024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114130212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c14d5b04598416ba4e03726e988e987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.NpcInteraction
+  npcDisplayName: Clown Citizen 24
+  interactionRange: 4
+  facePlayerWhileTalking: 1
+  repeatLastTierIfEmpty: 1
+  rideStartDelay: 1
+  rideLineDuration: 5
+  ridePauseBetweenLines: 4
+  textStyle:
+    wobbly: 0
+    jittery: 0
+    bouncy: 0
+    pixelated: 1
+    font: {fileID: 0}
+    motionAmount: 2
+    motionSpeed: 5
+  pickupRequest: Deliver me to {destination}
+  accidentComments:
+    enabled: 1
+    lines: []
+    duration: 4
+    cooldown: 8
+    minimumImpactSpeed: 1.5
+  defaultDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines:
+    - Welcome to the neighborhood!
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  friendlyDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  trustedDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  vipDialogue:
+    normalInteraction: 1
+    delivery: 0
+    lines: []
+    onDialogueStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onDialogueComplete:
+      m_PersistentCalls:
+        m_Calls: []
+  onAnyInteractionStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAnyInteractionComplete:
+    m_PersistentCalls:
+      m_Calls: []

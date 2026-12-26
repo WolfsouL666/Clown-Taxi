@@ -45,13 +45,15 @@ namespace ClownTaxi.Runtime
         [SerializeField] private float steeringWheelMaxAngle = 135f;
         [SerializeField] private bool hideExteriorWhileDriving = false;
 
-        [Header("==== LOOK BEHIND ====")]
-        [Tooltip("Camera transform that turns when looking behind. If empty, the occupant's camera is used.")]
-        [SerializeField] private Transform viewCamera;
-        [SerializeField] private Key lookBehindKey = Key.F;
-        [SerializeField] private float lookBehindAngle = 180f;
-        [Tooltip("Degrees per second for the look-behind blend.")]
-        [SerializeField] private float lookBehindSpeed = 540f;
+        [Header("==== HORN ====")]
+        [SerializeField] private Key honkKey = Key.F;
+        [SerializeField] private AudioClip mimeHonkClip;
+        [SerializeField] private AudioClip clownHonkClip;
+        [SerializeField, Range(0f, 1f)] private float honkVolume = 0.85f;
+        [SerializeField, Min(0.05f)] private float honkCooldown = 0.4f;
+        [SerializeField, Min(1f)] private float honkRange = 18f;
+        [SerializeField, Min(0.5f)] private float honkRadius = 3.2f;
+        [SerializeField, Min(0)] private int mimeHonkFavorPenalty = 1;
 
         private Animator rearWindowAnim;
         private Animator gpsBalloonAnim;
@@ -78,16 +80,16 @@ namespace ClownTaxi.Runtime
         private float nextCollisionPenaltyTime;
         private string collisionStatus;
         private float collisionStatusUntil;
+        private AudioSource hornAudio;
+        private AudioClip generatedMimeClip;
+        private AudioClip generatedClownClip;
+        private float nextHonkTime;
+        private float nextMimePenaltyTime;
+        private readonly HashSet<PassengerNpc> honkedNpcs = new HashSet<PassengerNpc>();
 
         private Quaternion steeringWheelRestRotation = Quaternion.identity;
         private readonly List<Renderer> exteriorRenderers = new List<Renderer>();
         private readonly List<bool> exteriorRendererStates = new List<bool>();
-
-        private Transform activeViewCamera;
-        private float lookBehindCurrent;
-        private float lookBehindApplied;
-        private Quaternion lookBehindLastWritten = Quaternion.identity;
-        private bool lookBehindHasWritten;
 
         public static TaxiController Instance { get; private set; }
         public Transform CameraSeat => cameraSeat;
@@ -95,7 +97,6 @@ namespace ClownTaxi.Runtime
         public bool IsOccupied => occupant != null;
         public Transform PassengerSeat => passengerSeat;
         public bool CutsceneActive => cutsceneActive;
-        public bool IsLookingBehind => Mathf.Abs(lookBehindCurrent) > 0.01f;
         public float Speed => speed;
         public bool HasPassenger => boardedPassenger != null;
         public GameObject InteriorRoot => interiorRoot;
@@ -109,6 +110,11 @@ namespace ClownTaxi.Runtime
             int previous = DrivingScore;
             DrivingScore = Mathf.Clamp(DrivingScore + Mathf.Max(0, amount), 0, 100);
             return DrivingScore - previous;
+        }
+
+        public void SetDrivingScore(int score)
+        {
+            DrivingScore = Mathf.Clamp(score, 0, 100);
         }
 
         public bool IsNearPickupPoint(Vector3 point, float radius)
@@ -185,6 +191,14 @@ namespace ClownTaxi.Runtime
             if (CarUI != null)
                 CarUI.SetActive(false);
 
+            hornAudio = GetComponent<AudioSource>();
+            if (hornAudio == null)
+            {
+                hornAudio = gameObject.AddComponent<AudioSource>();
+                hornAudio.playOnAwake = false;
+                hornAudio.spatialBlend = 0f;
+            }
+
             Debug.Log($"[TaxiController] Configured on {gameObject.name}");
         }
 
@@ -193,7 +207,8 @@ namespace ClownTaxi.Runtime
             //not supposed to be in update, 
             //there was a whole if statement, but im just leaving the important code here:
 
-            Shader.SetGlobalFloat("_FavorTransition", FavorManager.Instance.CurrentFavor);
+            if (FavorManager.Instance != null)
+                Shader.SetGlobalFloat("_FavorTransition", FavorManager.Instance.CurrentFavor);
             
 
             //FavorManager.Instance.CurrentFavor
@@ -220,12 +235,12 @@ namespace ClownTaxi.Runtime
                 passengerDialogue.Tick(Time.deltaTime);
 
             float throttle = 0f;
-            if (Keyboard.current != null)
+            if (Keyboard.current != null && !CityMap.IsOpen)
             {
                 throttle = (Keyboard.current.wKey.isPressed ? 1f : 0f) - (Keyboard.current.sKey.isPressed ? 1f : 0f);
             }
 
-            bool brakeHeld = Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
+            bool brakeHeld = CityMap.IsOpen || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
             bool changingDirection = throttle != 0f && speed * throttle < 0f;
             float target = brakeHeld || changingDirection ? 0f : throttle >= 0f ? throttle * CruiseSpeed : throttle * reverseSpeed;
             float accelerationBonus = CarShop.Instance == null ? 1f : CarShop.Instance.AccelerationMultiplier;
@@ -235,7 +250,7 @@ namespace ClownTaxi.Runtime
                 speed = 0f;
 
             float steeringTarget = 0f;
-            if (Keyboard.current != null)
+            if (Keyboard.current != null && !CityMap.IsOpen)
                 steeringTarget = (Keyboard.current.dKey.isPressed ? 1f : 0f) - (Keyboard.current.aKey.isPressed ? 1f : 0f);
 
             steeringInput = Mathf.MoveTowards(steeringInput, steeringTarget, steeringResponse / Mathf.Max(0.1f, vehicleWeight) * Time.deltaTime);
@@ -256,9 +271,14 @@ namespace ClownTaxi.Runtime
 
             DeliveryManager.Instance?.TryCompleteAtTaxi(transform.position);
 
-            if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame && rearWindowAnim != null)
+            if (Keyboard.current != null && !CityMap.IsOpen && Keyboard.current.qKey.wasPressedThisFrame && rearWindowAnim != null)
             {
                 rearWindowAnim.SetTrigger("Close_open");
+            }
+
+            if (Keyboard.current != null && !CityMap.IsOpen && honkKey != Key.None && Keyboard.current[honkKey].wasPressedThisFrame)
+            {
+                Honk();
             }
         }
 
@@ -271,80 +291,124 @@ namespace ClownTaxi.Runtime
             steeringWheel.localRotation = Quaternion.Slerp(steeringWheel.localRotation, targetRotation, 1f - Mathf.Exp(-15f * Time.deltaTime));
         }
 
-        private void UpdateLookBehind()
+        private void Honk()
         {
-            if (activeViewCamera == null)
-            {
-                lookBehindCurrent = 0f;
-                lookBehindApplied = 0f;
-                lookBehindHasWritten = false;
+            if (Time.time < nextHonkTime)
                 return;
+            nextHonkTime = Time.time + honkCooldown;
+
+            bool hasClownHorn = CarShop.ClownHornUnlocked;
+            AudioClip clip = hasClownHorn ? GetClownHonkClip() : GetMimeHonkClip();
+            if (hornAudio != null && clip != null)
+                hornAudio.PlayOneShot(clip, honkVolume);
+
+            honkedNpcs.Clear();
+            bool annoyedStreetNpc = false;
+            Vector3 origin = transform.position + Vector3.up * 0.9f + transform.forward * 0.6f;
+
+            Collider[] nearHits = Physics.OverlapSphere(origin + transform.forward * (honkRadius * 0.5f), honkRadius,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            foreach (Collider hit in nearHits)
+                annoyedStreetNpc |= TryAlertNpcFromCollider(hit);
+
+            RaycastHit[] forwardHits = Physics.SphereCastAll(origin, honkRadius, transform.forward, honkRange,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            foreach (RaycastHit hit in forwardHits)
+                annoyedStreetNpc |= TryAlertNpcFromCollider(hit.collider);
+
+            if (!hasClownHorn && mimeHonkFavorPenalty > 0 && annoyedStreetNpc && Time.time >= nextMimePenaltyTime)
+            {
+                nextMimePenaltyTime = Time.time + 2.5f;
+                FavorManager.EnsureInstance().AddFavor(-mimeHonkFavorPenalty);
+                collisionStatus = $"Mime horn annoyed people! -{mimeHonkFavorPenalty} favor";
+                collisionStatusUntil = Time.time + 2.5f;
             }
-
-            bool allowed = GameMenu.IsPlaying && occupant != null && !cutsceneActive;
-            bool held = allowed && Keyboard.current != null && IsKeyHeld(lookBehindKey);
-            float target = held ? lookBehindAngle : 0f;
-
-            if (GameMenu.IsPlaying)
-                lookBehindCurrent = Mathf.MoveTowards(lookBehindCurrent, target, Mathf.Max(0f, lookBehindSpeed) * Time.deltaTime);
-
-            ApplyLookBehindRotation();
         }
 
-        private static bool IsKeyHeld(Key key)
+        private bool TryAlertNpcFromCollider(Collider collider)
         {
-            if (key == Key.None || Keyboard.current == null)
+            if (collider == null || IsOwnCollider(collider))
                 return false;
-            var control = Keyboard.current[key];
-            return control != null && control.isPressed;
+            PassengerNpc npc = collider.GetComponentInParent<PassengerNpc>();
+            if (npc == null || honkedNpcs.Contains(npc))
+                return false;
+            Vector3 toNpc = npc.transform.position - transform.position;
+            toNpc.y = 0f;
+            if (Vector3.Dot(toNpc, transform.forward) < -0.5f)
+                return false;
+            bool onStreet = StreetNetwork.IsOnRoad(npc.transform.position);
+            if (!npc.ReactToHonk(transform.position, transform.forward, transform.right))
+                return false;
+            honkedNpcs.Add(npc);
+            return onStreet;
         }
 
-        private void ApplyLookBehindRotation()
+        private AudioClip GetMimeHonkClip()
         {
-            if (activeViewCamera == null)
-                return;
+            if (mimeHonkClip != null)
+                return mimeHonkClip;
+            if (generatedMimeClip != null)
+                return generatedMimeClip;
 
-            Quaternion current = activeViewCamera.localRotation;
-            Quaternion baseRotation;
-
-            if (lookBehindHasWritten && current == lookBehindLastWritten)
-                baseRotation = current * Quaternion.Euler(0f, -lookBehindApplied, 0f);
-            else
-                baseRotation = current;
-
-            if (Mathf.Abs(lookBehindCurrent) < 0.001f && Mathf.Abs(lookBehindApplied) < 0.001f && !lookBehindHasWritten)
-                return;
-
-            Quaternion result = baseRotation * Quaternion.Euler(0f, lookBehindCurrent, 0f);
-            activeViewCamera.localRotation = result;
-            lookBehindApplied = lookBehindCurrent;
-            lookBehindLastWritten = result;
-            lookBehindHasWritten = Mathf.Abs(lookBehindCurrent) > 0.001f;
-            if (!lookBehindHasWritten)
-                lookBehindApplied = 0f;
-        }
-
-        private void ResetLookBehind()
-        {
-            if (activeViewCamera != null && lookBehindHasWritten && activeViewCamera.localRotation == lookBehindLastWritten)
-                activeViewCamera.localRotation = activeViewCamera.localRotation * Quaternion.Euler(0f, -lookBehindApplied, 0f);
-
-            lookBehindCurrent = 0f;
-            lookBehindApplied = 0f;
-            lookBehindHasWritten = false;
-        }
-
-        private Transform ResolveViewCamera(FirstPersonPlayer player)
-        {
-            if (viewCamera != null)
-                return viewCamera;
-            if (player != null)
+            const int sampleRate = 44100;
+            int sampleCount = Mathf.RoundToInt(sampleRate * 0.32f);
+            float[] samples = new float[sampleCount];
+            float phase1 = 0f;
+            float phase2 = 0f;
+            for (int i = 0; i < sampleCount; i++)
             {
-                Camera playerCamera = player.GetComponentInChildren<Camera>(true);
-                if (playerCamera != null)
-                    return playerCamera.transform;
+                float t = i / (float)sampleRate;
+                float progress = i / (float)sampleCount;
+                float envelope = Mathf.Sin(Mathf.Clamp01(progress) * Mathf.PI);
+                envelope *= progress < 0.08f ? progress / 0.08f : 1f;
+                float freq = Mathf.Lerp(210f, 165f, progress) + Mathf.Sin(t * 55f) * 18f;
+                phase1 += 2f * Mathf.PI * freq / sampleRate;
+                phase2 += 2f * Mathf.PI * (freq * 1.41f) / sampleRate;
+                float buzz = Mathf.Clamp(Mathf.Sin(phase1) * 2.2f, -0.8f, 0.8f) * 0.55f + Mathf.Sin(phase2) * 0.3f;
+                float breath = (Mathf.PerlinNoise(t * 900f, 1.7f) - 0.5f) * 0.5f;
+                samples[i] = Mathf.Clamp((buzz + breath) * envelope * 0.7f, -1f, 1f);
             }
-            return Camera.main != null ? Camera.main.transform : null;
+            generatedMimeClip = AudioClip.Create("MimeHonk", sampleCount, 1, sampleRate, false);
+            generatedMimeClip.SetData(samples, 0);
+            return generatedMimeClip;
+        }
+
+        private AudioClip GetClownHonkClip()
+        {
+            if (clownHonkClip != null)
+                return clownHonkClip;
+            if (generatedClownClip != null)
+                return generatedClownClip;
+
+            const int sampleRate = 44100;
+            int sampleCount = Mathf.RoundToInt(sampleRate * 0.42f);
+            float[] samples = new float[sampleCount];
+            float phase = 0f;
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float t = i / (float)sampleRate;
+                float env = 0f;
+                float baseFreq = 440f;
+                if (t < 0.16f)
+                {
+                    float p = t / 0.16f;
+                    env = Mathf.Sin(p * Mathf.PI);
+                    baseFreq = Mathf.Lerp(390f, 470f, Mathf.Sin(p * Mathf.PI));
+                }
+                else if (t >= 0.2f && t < 0.4f)
+                {
+                    float p = (t - 0.2f) / 0.2f;
+                    env = Mathf.Sin(p * Mathf.PI);
+                    baseFreq = Mathf.Lerp(430f, 540f, Mathf.Sin(p * Mathf.PI));
+                }
+                phase += 2f * Mathf.PI * baseFreq / sampleRate;
+                float reed = Mathf.Sin(phase) * 0.5f + Mathf.Sin(phase * 2f) * 0.32f +
+                    Mathf.Sin(phase * 3f) * 0.18f + Mathf.Sin(phase * 4f) * 0.08f;
+                samples[i] = Mathf.Clamp(reed * env * 0.85f, -1f, 1f);
+            }
+            generatedClownClip = AudioClip.Create("ClownHonk", sampleCount, 1, sampleRate, false);
+            generatedClownClip.SetData(samples, 0);
+            return generatedClownClip;
         }
 
         public void TryEnter(FirstPersonPlayer player)
@@ -393,7 +457,6 @@ namespace ClownTaxi.Runtime
                 cutsceneActive = true;
                 speed = 0f;
                 steeringInput = 0f;
-                ResetLookBehind();
                 if (occupant.ViewCamera != null)
                     occupant.BeginPickupCutscene(npc, DeliveryManager.Instance.CurrentDestinationName, EndPickupCutscene);
                 else
@@ -464,10 +527,6 @@ namespace ClownTaxi.Runtime
             DayNightSystem.EnsureInstance().StartShift();
             SetInteriorVisible(true);
             player.SetDriving(true, driverSeat, this);
-            activeViewCamera = ResolveViewCamera(player);
-            lookBehindCurrent = 0f;
-            lookBehindApplied = 0f;
-            lookBehindHasWritten = false;
             Debug.Log($"[TaxiController] Player is now driving");
         }
 
@@ -481,7 +540,6 @@ namespace ClownTaxi.Runtime
         {
             speed = 0f;
             steeringInput = 0f;
-            ResetLookBehind();
         }
 
         private void Exit()
@@ -489,8 +547,6 @@ namespace ClownTaxi.Runtime
             if (CarUI != null)
                 CarUI.SetActive(false);
             Debug.Log($"[TaxiController] Player exiting taxi");
-            ResetLookBehind();
-            activeViewCamera = null;
             FirstPersonPlayer player = occupant;
             occupant = null;
             speed = 0f;
@@ -521,12 +577,15 @@ namespace ClownTaxi.Runtime
 
         private void OnDisable()
         {
-            ResetLookBehind();
             EndRideDialogue();
         }
 
         private void OnDestroy()
         {
+            if (generatedMimeClip != null)
+                Destroy(generatedMimeClip);
+            if (generatedClownClip != null)
+                Destroy(generatedClownClip);
             if (Instance == this)
                 Instance = null;
         }
