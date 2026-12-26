@@ -54,11 +54,12 @@ MonoBehaviour:
   engineIdlePitch: 0.8
   engineFastPitch: 1.5
   doorClip: {fileID: 8300000, guid: 4482fdc2ba57b04438b3597e8cd14026, type: 3}
+  buttonClip: {fileID: 8300000, guid: a29227299f57c1c47895bb3d6d3cc80b, type: 3}
   passengerClips:
   - {fileID: 8300000, guid: a29227299f57c1c47895bb3d6d3cc80b, type: 3}
   - {fileID: 8300000, guid: 76ecbee8de7f00b4ea92c4e3faf671e7, type: 3}
   - {fileID: 8300000, guid: 8a4d5585657b0e145849c42d16a28a7d, type: 3}
   deliveryClip: {fileID: 8300000, guid: ce4b07664e8b4c947af0c2bdfc21fceb, type: 3}
   sleepClip: {fileID: 8300000, guid: 5869f8b692b17a84090b3193a2751bad, type: 3}
-  purchaseClip: {fileID: 8300000, guid: a29227299f57c1c47895bb3d6d3cc80b, type: 3}
+  purchaseClip: {fileID: 0}
   effectsVolume: 0.7

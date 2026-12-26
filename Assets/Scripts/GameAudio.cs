@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace ClownTaxi.Runtime
 {
@@ -22,7 +24,11 @@ namespace ClownTaxi.Runtime
         [SerializeField] private float engineFastPitch = 1.5f;
         [SerializeField] private AudioClip doorClip;
 
+        [Header("Buttons")]
+        [SerializeField] private AudioClip buttonClip;
+
         [Header("Events")]
+        [Tooltip("One is picked at random when a passenger gets in or an NPC says a line.")]
         [SerializeField] private AudioClip[] passengerClips;
         [SerializeField] private AudioClip deliveryClip;
         [SerializeField] private AudioClip sleepClip;
@@ -39,6 +45,9 @@ namespace ClownTaxi.Runtime
         private bool wasSleeping;
         private bool hadNotice;
         private decimal lastBalance;
+        private string lastSpokenLine;
+        private float nextButtonScan;
+        private readonly HashSet<Button> buttons = new HashSet<Button>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Initialize()
@@ -94,6 +103,38 @@ namespace ClownTaxi.Runtime
             UpdateEngine();
             PlayEvents();
             ReadState();
+            if (Time.unscaledTime >= nextButtonScan && (!GameMenu.IsPlaying || CityMap.IsOpen))
+            {
+                nextButtonScan = Time.unscaledTime + 0.25f;
+                BindButtons();
+            }
+        }
+
+        private void BindButtons()
+        {
+            buttons.RemoveWhere(button => button == null);
+            foreach (Button button in FindObjectsByType<Button>(FindObjectsInactive.Include))
+                if (buttons.Add(button))
+                    button.onClick.AddListener(PlayButton);
+        }
+
+        private void PlayButton() => Play(buttonClip);
+
+        private void PlayPassenger()
+        {
+            if (passengerClips != null && passengerClips.Length > 0)
+                Play(passengerClips[Random.Range(0, passengerClips.Length)]);
+        }
+
+        private static string SpokenLine
+        {
+            get
+            {
+                foreach (NpcInteraction npc in NpcInteraction.Active)
+                    if (npc != null && npc.ConversationVisible)
+                        return npc.ConversationLine;
+                return TaxiController.Instance == null ? null : TaxiController.Instance.RideLine;
+            }
         }
 
         private void UpdateMusic()
@@ -126,8 +167,11 @@ namespace ClownTaxi.Runtime
             TaxiController taxi = TaxiController.Instance;
             if (taxi != null && taxi.IsOccupied != wasOccupied && !DayNightSystem.IsResting)
                 Play(doorClip);
-            if (taxi != null && taxi.HasPassenger && !hadPassenger && passengerClips != null && passengerClips.Length > 0)
-                Play(passengerClips[Random.Range(0, passengerClips.Length)]);
+            if (taxi != null && taxi.HasPassenger && !hadPassenger)
+                PlayPassenger();
+            string line = SpokenLine;
+            if (!string.IsNullOrEmpty(line) && line != lastSpokenLine)
+                PlayPassenger();
             if (HasDeliveryNotice && !hadNotice)
                 Play(deliveryClip);
             if (DayNightSystem.IsResting && !wasSleeping)
@@ -145,6 +189,7 @@ namespace ClownTaxi.Runtime
             wasSleeping = DayNightSystem.IsResting;
             hadNotice = HasDeliveryNotice;
             lastBalance = Balance;
+            lastSpokenLine = SpokenLine;
         }
 
         private static bool HasStarted => DayNightSystem.Instance != null && DayNightSystem.Instance.HasStarted;
@@ -161,6 +206,9 @@ namespace ClownTaxi.Runtime
 
         private void OnDestroy()
         {
+            foreach (Button button in buttons)
+                if (button != null)
+                    button.onClick.RemoveListener(PlayButton);
             if (instance == this)
                 instance = null;
         }
