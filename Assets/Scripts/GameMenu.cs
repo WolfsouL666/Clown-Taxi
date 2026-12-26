@@ -57,6 +57,8 @@ namespace ClownTaxi.Runtime
         [SerializeField] private ScrollRect shopScroll;
         private CarShop displayedShop;
         [SerializeField] private Button startButton;
+        [SerializeField] private Button continueButton;
+        [SerializeField] private Button newGameButton;
         [SerializeField] private Button mainOptionsButton;
         [SerializeField] private Button mainQuitButton;
         [SerializeField] private Button resumeButton;
@@ -102,9 +104,7 @@ namespace ClownTaxi.Runtime
         private const string MotionKey = "ClownTaxi.ReduceDialogueMotion";
         private const string BestFavorKey = "ClownTaxi.BestFavor";
         private const string WinUnlockedKey = "ClownTaxi.WinUnlocked";
-        private const float NewGameOffset = 232f;
         private FavorManager favorManager;
-        private Button newGameButton;
         private Text newGameLabel;
         private bool confirmingNewGame;
 
@@ -163,16 +163,30 @@ namespace ClownTaxi.Runtime
 
         private void CreateNewGameButton()
         {
-            if (mainPanel == null || mainQuitButton == null)
+            if (mainPanel == null || startButton == null)
                 return;
-            if (font == null)
-                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            newGameButton = CreateButton(mainPanel.transform, "New Game", 0f, false);
-            RectTransform rect = (RectTransform)newGameButton.transform;
-            RectTransform quit = (RectTransform)mainQuitButton.transform;
-            rect.anchoredPosition = new Vector2(quit.anchoredPosition.x, quit.anchoredPosition.y - NewGameOffset);
-            rect.sizeDelta = new Vector2(315f, 52f);
-            newGameLabel = newGameButton.GetComponentInChildren<Text>();
+            if (newGameButton == null)
+            {
+                Transform found = mainPanel.transform.Find("New");
+                if (found != null)
+                    newGameButton = found.GetComponent<Button>();
+            }
+            if (newGameButton != null)
+            {
+                if (font == null)
+                    font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                newGameLabel = CreateText(newGameButton.transform, "THIS ERASES YOUR SAVE. CLICK AGAIN", 84f, 20f, 13, Color.white, FontStyle.Bold, 315f);
+                newGameLabel.gameObject.SetActive(false);
+            }
+            if (continueButton == null)
+            {
+                Button prefab = Resources.Load<Button>("ContinueButton");
+                if (prefab == null)
+                    return;
+                continueButton = Instantiate(prefab, mainPanel.transform, false);
+                continueButton.name = "Continue";
+                ((RectTransform)continueButton.transform).anchoredPosition = ((RectTransform)startButton.transform).anchoredPosition;
+            }
         }
 
         private static bool HasProgress => GameSave.HasSave || PlayerPrefs.GetInt(WinUnlockedKey, 0) != 0 ||
@@ -181,18 +195,26 @@ namespace ClownTaxi.Runtime
         private void UpdateNewGameButton()
         {
             confirmingNewGame = false;
-            if (newGameButton == null)
+            if (newGameLabel != null)
+                newGameLabel.gameObject.SetActive(false);
+            if (continueButton == null)
                 return;
-            newGameButton.gameObject.SetActive(HasProgress);
-            newGameLabel.text = "New Game";
+            continueButton.gameObject.SetActive(GameSave.HasSave);
+            startButton.gameObject.SetActive(!GameSave.HasSave);
         }
 
         private void RequestNewGame()
         {
+            if (!HasProgress)
+            {
+                Show(MenuState.Playing);
+                return;
+            }
             if (!confirmingNewGame)
             {
                 confirmingNewGame = true;
-                newGameLabel.text = "Erase save? Click again";
+                if (newGameLabel != null)
+                    newGameLabel.gameObject.SetActive(true);
                 return;
             }
             GameSave.Clear();
@@ -287,7 +309,7 @@ namespace ClownTaxi.Runtime
                 return;
 
             EventSystem.current.SetSelectedGameObject(null);
-            Selectable selected = state == MenuState.Main ? startButton : state == MenuState.Pause ? resumeButton : state == MenuState.Shop ? leaveShopButton : (Selectable)volumeSlider;
+            Selectable selected = state == MenuState.Main ? (continueButton != null && continueButton.gameObject.activeSelf ? continueButton : startButton) : state == MenuState.Pause ? resumeButton : state == MenuState.Shop ? leaveShopButton : (Selectable)volumeSlider;
             if (!playing && selected != null)
                 EventSystem.current.SetSelectedGameObject(selected.gameObject);
         }
@@ -572,6 +594,7 @@ namespace ClownTaxi.Runtime
             BindButton(pauseOptionsButton, OpenOptions);
             BindButton(mainQuitButton, QuitGame);
             BindButton(newGameButton, RequestNewGame);
+            BindButton(continueButton, () => Show(MenuState.Playing));
             BindButton(pauseQuitButton, QuitGame);
             BindButton(restartButton, ReturnToMainMenu);
             BindButton(backButton, () => Show(optionsReturnState));
