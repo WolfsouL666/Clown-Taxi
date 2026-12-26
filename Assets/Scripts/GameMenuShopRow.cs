@@ -29,13 +29,26 @@ namespace ClownTaxi.Runtime
             purchaseLabel = label;
         }
 
-        public void SetItem(ShopItem item)
+        public void Refresh()
         {
-            this.item = item;
             if (itemName != null)
                 itemName.text = item != null ? item.DisplayName : "Item Name";
             if (itemDescription != null)
                 itemDescription.text = item != null ? item.Description : "Item description";
+            if (item == null || item.Icon == null)
+                return;
+            foreach (Image image in GetComponentsInChildren<Image>(true))
+                if (image.name == "Icon" && image.sprite == null)
+                {
+                    image.sprite = item.Icon;
+                    image.preserveAspect = true;
+                }
+        }
+
+        public void SetItem(ShopItem item)
+        {
+            this.item = item;
+            Refresh();
             if (purchaseLabel != null)
                 purchaseLabel.text = item != null ? $"{item.PurchaseVerb} / ${item.Price:0.00}" : "BUY";
             if (itemIcon != null)

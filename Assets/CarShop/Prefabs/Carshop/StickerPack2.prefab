@@ -512,16 +512,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae52ad08c9c24fc5818db64681494b05, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClownTaxi.Runtime.ShopItem
-  displayName: Sticker Pack B
-  description: aaaaaa
-  price: 0
+  displayName: Funny Sticker Pack
+  description: +3 comfort
+  price: 6
   purchaseType: 0
   icon: {fileID: 874907324, guid: c8fcd3c448f966548bf1c04afb000891, type: 3}
   energyRestored: 0
   forceSleep: 0
   speedMultiplier: 1
   accelerationMultiplier: 1
-  comfortBonus: 0
+  comfortBonus: 3
   collisionPenaltyMultiplier: 1
   rideQualityBonus: 0
   FavorPoints: 1

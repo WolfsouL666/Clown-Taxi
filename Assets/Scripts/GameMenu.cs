@@ -798,6 +798,7 @@ namespace ClownTaxi.Runtime
                     foreach (Text text in row.GetComponentsInChildren<Text>(true))
                         textSizes[text] = text.fontSize;
                 }
+                row.Refresh();
                 row.gameObject.SetActive(true);
                 row.transform.SetSiblingIndex(displayedItems.Count);
                 shopRows.Add(row);
